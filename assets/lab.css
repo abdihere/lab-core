@@ -1,0 +1,557 @@
+/* =========================================================================
+   LAB — Master stylesheet (Additional CSS)
+   Colors and button styles come from Customizer > Colors & Fonts.
+   This file handles layout only.
+   ========================================================================= */
+
+/* ========== SHARED ========== */
+:root { --lab-gutter: 32px; }
+
+@media (max-width: 767px) {
+    :root { --lab-gutter: 12px; }
+}
+
+/* ========== SITE FRAME ========== */
+.lab-header,
+.lab-footer {
+    margin-left: var(--lab-gutter);
+    margin-right: var(--lab-gutter);
+}
+#inner-wrap {
+    margin: 0 var(--lab-gutter);
+    border: 1px solid var(--global-palette3);
+}
+#inner-wrap .content-area { margin: 0; }
+#inner-wrap .entry-content-wrap {
+    border: 0;
+    box-shadow: none;
+    padding: 6px;
+}
+[id] { scroll-margin-top: 90px; }
+
+/* ========== HEADER ========== */
+header .wp-block-site-logo,
+.lab-header .wp-block-site-logo {
+    flex-shrink: 0;
+    width: 56px;
+}
+header .wp-block-site-logo img,
+.lab-header .wp-block-site-logo img {
+    width: 56px !important;
+    height: auto !important;
+}
+
+/* Title on exactly two lines (English pages) */
+html:not([lang^="fa"]) header .wp-block-site-title,
+html:not([lang^="fa"]) .lab-header .wp-block-site-title {
+    font-size: 0 !important;
+    line-height: 0;
+    margin: 0;
+    max-width: none;
+    flex-shrink: 0;
+}
+html:not([lang^="fa"]) header .wp-block-site-title::before,
+html:not([lang^="fa"]) .lab-header .wp-block-site-title::before {
+    content: "Brain Stimulation and\A Neuroplasticity Lab";
+    display: block;
+    white-space: pre;
+    font-size: 1rem;
+    line-height: 1.35;
+}
+
+/* Desktop menu: never wraps */
+@media (min-width: 1025px) {
+    header .kb-navigation,
+    .lab-header .kb-navigation { flex-wrap: nowrap; }
+
+    header .kb-nav-link-content,
+    .lab-header .kb-nav-link-content {
+        white-space: nowrap;
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
+    }
+}
+
+/* Narrower desktops: tighter menu, logo without title */
+@media (min-width: 1025px) and (max-width: 1350px) {
+    header .kb-nav-link-content,
+    .lab-header .kb-nav-link-content {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+        font-size: 0.85rem;
+    }
+    header .wp-block-site-title,
+    .lab-header .wp-block-site-title { display: none !important; }
+}
+
+/* Header menu hover */
+@media (min-width: 1025px) {
+    header .kb-nav-link-content,
+    .lab-header .kb-nav-link-content {
+        background-image: linear-gradient(var(--global-palette1), var(--global-palette1));
+        background-repeat: no-repeat;
+        background-position: bottom;
+        background-size: 100% 0;
+        transition: background-size 0.25s ease, color 0.25s ease;
+    }
+
+    header .kb-nav-link-content:hover,
+    header .kb-nav-link-content:focus-visible,
+    header .current-menu-item > .kb-link-wrap > a,
+    .lab-header .kb-nav-link-content:hover,
+    .lab-header .kb-nav-link-content:focus-visible,
+    .lab-header .current-menu-item > .kb-link-wrap > a {
+        background-size: 100% 100%;
+        color: var(--global-palette9) !important;
+    }
+}
+
+/* ========== HOME ========== */
+.pi-text,
+.pi-text > .kt-inside-inner-col { height: 100%; }
+.pi-text > .kt-inside-inner-col {
+    display: flex;
+    flex-direction: column;
+}
+.pi-text .wp-block-kadence-advancedbtn { margin-top: auto; }
+
+@media (max-width: 767px) {
+    .lab-numbers .kt-row-column-wrap {
+        grid-template-columns: repeat(2, 1fr) !important;
+        row-gap: 1.5rem;
+    }
+}
+
+/* ========== MEMBERS ARCHIVE PAGE (Kadence page wrappers) ========== */
+.page-id-members .entry-content,
+.page .kb-row-layout-idlab_members_row,
+.kb-row-layout-idlab_members_row,
+.kb-row-layout-idlab_members_row > .kt-row-column-wrap,
+.kadence-columnlab_members_col,
+.kadence-columnlab_members_col > .kt-inside-inner-col {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    grid-template-columns: 1fr !important;
+}
+
+.kt-adv-headinglab_members_h1 {
+    text-align: center !important;
+    margin: 0 auto 10px !important;
+    color: var(--global-palette3, #16241B);
+}
+
+.kt-adv-headinglab_members_sub {
+    text-align: center !important;
+    margin: 0 auto 32px !important;
+    max-width: 780px;
+    color: var(--global-palette4, #2D3B31);
+}
+
+/* ========== MEMBER PROFILE PAGE (wrapper + entry-content) ========== */
+.single-members .entry-content-wrap,
+.single-members .entry,
+.single-members .content-bg {
+    box-shadow: none !important;
+}
+
+.single-members .entry-content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px;
+}
+
+.single-members .entry-content h1,
+.single-members .entry-content h2,
+.single-members .entry-content p {
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    hyphens: none !important;
+}
+
+.single-members .entry-content ul { padding-left: 1.25rem; }
+.single-members .entry-content li { margin-bottom: 6px; }
+
+/* ========== 404 ========== */
+body.error404 #inner-wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.lab-404 { padding: 16px !important; }
+.lab-404 dotlottie-player {
+    display: block;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+}
+.lab-404 .wp-block-kadence-advancedheading {
+    margin-bottom: 0;
+    text-wrap: balance;
+}
+
+@media (max-width: 767px) {
+    .lab-404 { padding: 8px !important; }
+    .lab-404 dotlottie-player { max-width: 360px; }
+    .lab-404 .wp-block-kadence-advancedheading {
+        padding: 0 8px;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+}
+
+/* ========== PERSIAN (needs the Vazirmatn font) ========== */
+html[lang^="fa"] body {
+    font-family: "Vazirmatn", sans-serif;
+    line-height: 1.9;
+    letter-spacing: 0;
+}
+html[lang^="fa"] em,
+html[lang^="fa"] i { font-style: normal; }
+
+/* ========== MEMBERS — Layout & Monochrome Logo Placeholder ========== */
+.lbx-no-break {
+    white-space: nowrap;
+}
+
+.lbx-media {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: var(--global-palette8, #F4F6F5);
+    border-radius: 0;
+}
+
+.lbx-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+}
+
+/* Center placeholder logo vertically and horizontally inside the box */
+.lbx-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.lbx-empty img {
+    position: static;
+    width: 72%;
+    height: 72%;
+    object-fit: contain;
+    object-position: center;
+    filter: grayscale(100%) contrast(1.15);
+    opacity: 0.35;
+}
+
+.lbx-profile .lbx-media {
+    aspect-ratio: 4 / 5;
+    border: 1px solid var(--global-palette3, #2D3B31);
+    border-radius: 0;
+}
+
+.lbx-profile {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+    text-align: left;
+    position: relative;
+    z-index: 1;
+}
+
+.lbx-profile aside {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    position: relative;
+    z-index: 2;
+}
+
+.lbx-profile aside p {
+    margin: 0;
+    line-height: 1.45;
+    font-size: 0.95rem;
+}
+
+.lbx-side-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.single-members .entry-content .lbx-profile .lbx-name {
+    margin: 0 0 8px 0;
+    font-size: 1.4rem;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--global-palette3, #16241B);
+    white-space: normal;
+}
+
+.lbx-role {
+    font-weight: 700;
+    color: var(--global-palette1, #0B5A22);
+}
+
+.lbx-position {
+    font-weight: 600;
+    color: var(--global-palette3, #16241B);
+}
+
+/* Social links styled as clean buttons matching the lab's sharp/outlined aesthetic */
+.lbx-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.lbx-links .lbx-link-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border: 1px solid var(--global-palette3, #2D3B31);
+    border-radius: 0;
+    background: transparent;
+    color: var(--global-palette3, #16241B);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.lbx-links .lbx-link-btn:hover,
+.lbx-links .lbx-link-btn:focus-visible {
+    background: var(--global-palette1, #0B5A22);
+    border-color: var(--global-palette1, #0B5A22);
+    color: var(--global-palette9, #FFFFFF);
+}
+
+.lbx-main {
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.lbx-main h2,
+.lbx-list h2 {
+    margin: 28px 0 14px;
+    padding-bottom: 6px;
+    font-size: 1.2rem;
+    letter-spacing: 0.04em;
+    color: var(--global-palette1, #0B5A22);
+    border-bottom: 2px solid var(--global-palette1, #0B5A22);
+}
+
+.lbx-main section {
+    margin-bottom: 4px;
+}
+
+.lbx-main section p {
+    margin: 0 0 0.9em;
+}
+
+.lbx-list {
+    width: 100%;
+    text-align: left;
+}
+
+.lbx-list > .lbx-grid:not(:last-child) {
+    margin-bottom: 44px;
+}
+
+.lbx-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 24px;
+    align-items: stretch;
+}
+
+.lbx-card {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border: 1px solid var(--global-palette3, #2D3B31);
+    border-radius: 0;
+    background: var(--global-palette9, #FFFFFF);
+    color: inherit;
+    text-decoration: none;
+    box-sizing: border-box;
+    min-width: 0;
+    overflow: hidden;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+a.lbx-card:hover {
+    border-color: var(--global-palette1, #0B5A22);
+    transform: translateY(-2px);
+}
+
+.lbx-card--static {
+    cursor: default;
+}
+
+.lbx-card--static:hover {
+    transform: none;
+    border-color: var(--global-palette3, #2D3B31);
+}
+
+.lbx-card .lbx-media {
+    flex: 0 0 auto;
+    aspect-ratio: 4 / 5;
+    width: 100%;
+    border-radius: 0;
+}
+
+.lbx-lines {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-rows: 1.45em 1.35em 1.35em;
+    row-gap: 2px;
+    padding: 10px;
+    min-width: 0;
+}
+
+.lbx-line {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.35;
+}
+
+.lbx-name {
+    font-weight: 700;
+    color: var(--global-palette3, #16241B);
+}
+
+.lbx-title,
+.lbx-date {
+    font-size: 0.88rem;
+    color: var(--global-palette5, #4A5568);
+}
+
+@media (max-width: 768px) {
+    .lbx-profile {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}
+
+@media (max-width: 600px) {
+    .lbx-profile aside {
+        text-align: center;
+        align-items: center;
+    }
+
+    .lbx-profile .lbx-media {
+        max-width: 240px;
+        margin: 0 auto;
+    }
+
+    .lbx-links {
+        justify-content: center;
+    }
+}
+
+@media (min-width: 601px) and (max-width: 768px) {
+    .lbx-profile > aside {
+        flex-direction: row;
+        align-items: flex-end;
+        text-align: left;
+        gap: 16px;
+        padding-bottom: 24px;
+    }
+
+    .lbx-profile > aside .lbx-media {
+        flex: 0 0 240px;
+        width: 240px;
+        max-width: 240px;
+        margin: 0;
+    }
+
+    .lbx-side-meta {
+        flex: 0 1 240px;
+        max-width: 240px;
+        padding-bottom: 4px;
+    }
+
+    .lbx-links {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 767px) {
+    .lbx-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .lbx-lines {
+        padding: 8px;
+        grid-template-rows: 1.4em 1.3em 1.3em;
+    }
+
+    .lbx-name {
+        font-size: 0.9rem;
+    }
+
+    .lbx-title,
+    .lbx-date {
+        font-size: 0.78rem;
+    }
+
+    .lbx-main h2,
+    .lbx-list h2 {
+        font-size: 1.1rem;
+        margin: 22px 0 12px;
+    }
+}
+
+@media (max-width: 380px) {
+    .lbx-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Slightly wider sidebar so long names fit on one line */
+.lbx-profile {
+    grid-template-columns: 310px minmax(0, 1fr);
+}
+
+/* Keep the full name on one line without breaking at hyphens */
+.single-members .entry-content .lbx-profile .lbx-name {
+    margin: 0 0 8px 0;
+    font-size: 1.25rem !important;
+    line-height: 1.25 !important;
+    font-weight: 700;
+    color: var(--global-palette3, #16241B);
+    white-space: nowrap;
+}
+
+/* More breathing room between CV sections */
+.lbx-main section {
+    margin-bottom: 28px;
+}
+
+.lbx-main section:first-child h2 {
+    margin-top: 0;
+}
+
+.lbx-main h2 {
+    margin: 36px 0 14px;
+    padding-bottom: 8px;
+}
