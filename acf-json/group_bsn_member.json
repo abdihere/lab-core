@@ -1,0 +1,561 @@
+{
+  "key": "group_bsn_member",
+  "title": "Member profile",
+  "fields": [
+    {
+      "key": "field_bsn_tab_profile",
+      "label": "Profile",
+      "name": "",
+      "aria-label": "",
+      "type": "tab",
+      "instructions": "",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "placement": "top",
+      "endpoint": 0,
+      "selected": 0
+    },
+    {
+      "key": "field_bsn_member_position",
+      "label": "Position",
+      "name": "member_position",
+      "aria-label": "",
+      "type": "text",
+      "instructions": "e.g. PhD candidate in Cognitive Neuroscience",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "default_value": "",
+      "maxlength": "",
+      "placeholder": "",
+      "prepend": "",
+      "append": ""
+    },
+    {
+      "key": "field_bsn_member_bio",
+      "label": "Biography",
+      "name": "member_bio",
+      "aria-label": "",
+      "type": "wysiwyg",
+      "instructions": "A short paragraph about you.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "delay": 0,
+      "default_value": ""
+    },
+    {
+      "key": "field_bsn_member_interests",
+      "label": "Research interests",
+      "name": "member_interests",
+      "aria-label": "",
+      "type": "wysiwyg",
+      "instructions": "One topic per bullet.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "delay": 0,
+      "default_value": ""
+    },
+    {
+      "key": "field_bsn_member_email",
+      "label": "Public email",
+      "name": "member_email",
+      "aria-label": "",
+      "type": "email",
+      "instructions": "Shown on your page. Leave empty to hide.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "default_value": "",
+      "placeholder": "",
+      "prepend": "",
+      "append": ""
+    },
+    {
+      "key": "field_bsn_tab_academic",
+      "label": "Academic",
+      "name": "",
+      "aria-label": "",
+      "type": "tab",
+      "instructions": "",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "placement": "top",
+      "endpoint": 0,
+      "selected": 0
+    },
+    {
+      "key": "field_bsn_member_education",
+      "label": "Education",
+      "name": "member_education",
+      "aria-label": "",
+      "type": "wysiwyg",
+      "instructions": "Degree, field, university, years.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "delay": 0,
+      "default_value": ""
+    },
+    {
+      "key": "field_bsn_member_research_experience",
+      "label": "Research experience",
+      "name": "member_research_experience",
+      "aria-label": "",
+      "type": "wysiwyg",
+      "instructions": "Role, lab, years, what you did.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "delay": 0,
+      "default_value": ""
+    },
+    {
+      "key": "field_bsn_member_teaching",
+      "label": "Teaching experience",
+      "name": "member_teaching",
+      "aria-label": "",
+      "type": "wysiwyg",
+      "instructions": "Course, role, university, year.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "delay": 0,
+      "default_value": ""
+    },
+    {
+      "key": "field_bsn_member_work",
+      "label": "Work and clinical experience",
+      "name": "member_work",
+      "aria-label": "",
+      "type": "wysiwyg",
+      "instructions": "Position, place, years.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "delay": 0,
+      "default_value": ""
+    },
+    {
+      "key": "field_bsn_member_publications",
+      "label": "Publications",
+      "name": "member_publications",
+      "aria-label": "",
+      "type": "wysiwyg",
+      "instructions": "Newest first, with DOI links.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "delay": 0,
+      "default_value": ""
+    },
+    {
+      "key": "field_bsn_member_conferences",
+      "label": "Conference presentations",
+      "name": "member_conferences",
+      "aria-label": "",
+      "type": "wysiwyg",
+      "instructions": "Title, conference, year.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "delay": 0,
+      "default_value": ""
+    },
+    {
+      "key": "field_bsn_tab_achievements",
+      "label": "Achievements",
+      "name": "",
+      "aria-label": "",
+      "type": "tab",
+      "instructions": "",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "placement": "top",
+      "endpoint": 0,
+      "selected": 0
+    },
+    {
+      "key": "field_bsn_member_grants",
+      "label": "Grants and funding",
+      "name": "member_grants",
+      "aria-label": "",
+      "type": "wysiwyg",
+      "instructions": "Title, funder, year.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "delay": 0,
+      "default_value": ""
+    },
+    {
+      "key": "field_bsn_member_awards",
+      "label": "Honors and awards",
+      "name": "member_awards",
+      "aria-label": "",
+      "type": "wysiwyg",
+      "instructions": "Award, organization, year.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "delay": 0,
+      "default_value": ""
+    },
+    {
+      "key": "field_bsn_member_training",
+      "label": "Workshops and training",
+      "name": "member_training",
+      "aria-label": "",
+      "type": "wysiwyg",
+      "instructions": "Title, organizer, year.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "delay": 0,
+      "default_value": ""
+    },
+    {
+      "key": "field_bsn_member_skills",
+      "label": "Skills and techniques",
+      "name": "member_skills",
+      "aria-label": "",
+      "type": "wysiwyg",
+      "instructions": "e.g. tDCS, EEG, behavioral tests, Python.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "delay": 0,
+      "default_value": ""
+    },
+    {
+      "key": "field_bsn_member_languages",
+      "label": "Languages",
+      "name": "member_languages",
+      "aria-label": "",
+      "type": "wysiwyg",
+      "instructions": "Language and level.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "delay": 0,
+      "default_value": ""
+    },
+    {
+      "key": "field_bsn_member_service",
+      "label": "Memberships and service",
+      "name": "member_service",
+      "aria-label": "",
+      "type": "wysiwyg",
+      "instructions": "Societies, peer review, committees.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "delay": 0,
+      "default_value": ""
+    },
+    {
+      "key": "field_bsn_member_other",
+      "label": "Additional information",
+      "name": "member_other",
+      "aria-label": "",
+      "type": "wysiwyg",
+      "instructions": "Anything else.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "tabs": "all",
+      "toolbar": "basic",
+      "media_upload": 0,
+      "delay": 0,
+      "default_value": ""
+    },
+    {
+      "key": "field_bsn_tab_links",
+      "label": "Links",
+      "name": "",
+      "aria-label": "",
+      "type": "tab",
+      "instructions": "",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "placement": "top",
+      "endpoint": 0,
+      "selected": 0
+    },
+    {
+      "key": "field_bsn_member_cv",
+      "label": "CV file (PDF)",
+      "name": "member_cv",
+      "aria-label": "",
+      "type": "file",
+      "instructions": "Public file, max 5 MB. Remove home address, phone and national ID.",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "return_format": "id",
+      "library": "uploadedTo",
+      "mime_types": "pdf",
+      "max_size": 5,
+      "min_size": 0
+    },
+    {
+      "key": "field_bsn_member_scholar",
+      "label": "Google Scholar",
+      "name": "member_scholar",
+      "aria-label": "",
+      "type": "url",
+      "instructions": "Full address starting with https://",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "default_value": "",
+      "placeholder": ""
+    },
+    {
+      "key": "field_bsn_member_orcid",
+      "label": "ORCID",
+      "name": "member_orcid",
+      "aria-label": "",
+      "type": "url",
+      "instructions": "Full address starting with https://",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "default_value": "",
+      "placeholder": ""
+    },
+    {
+      "key": "field_bsn_member_researchgate",
+      "label": "ResearchGate",
+      "name": "member_researchgate",
+      "aria-label": "",
+      "type": "url",
+      "instructions": "Full address starting with https://",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "default_value": "",
+      "placeholder": ""
+    },
+    {
+      "key": "field_bsn_member_linkedin",
+      "label": "LinkedIn",
+      "name": "member_linkedin",
+      "aria-label": "",
+      "type": "url",
+      "instructions": "Full address starting with https://",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "default_value": "",
+      "placeholder": ""
+    },
+    {
+      "key": "field_bsn_member_github",
+      "label": "GitHub",
+      "name": "member_github",
+      "aria-label": "",
+      "type": "url",
+      "instructions": "Full address starting with https://",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "default_value": "",
+      "placeholder": ""
+    },
+    {
+      "key": "field_bsn_member_website",
+      "label": "Personal website",
+      "name": "member_website",
+      "aria-label": "",
+      "type": "url",
+      "instructions": "Full address starting with https://",
+      "required": 0,
+      "conditional_logic": 0,
+      "wrapper": {
+        "width": "",
+        "class": "",
+        "id": ""
+      },
+      "default_value": "",
+      "placeholder": ""
+    }
+  ],
+  "location": [
+    [
+      {
+        "param": "post_type",
+        "operator": "==",
+        "value": "members"
+      }
+    ]
+  ],
+  "menu_order": 0,
+  "position": "normal",
+  "style": "default",
+  "label_placement": "top",
+  "instruction_placement": "label",
+  "hide_on_screen": "",
+  "active": true,
+  "description": "",
+  "show_in_rest": 0,
+  "display_title": "",
+  "enable_acf_abilities": 1,
+  "ai_description": "",
+  "modified": 1798402499
+}
