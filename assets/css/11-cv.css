@@ -1,0 +1,9 @@
+.single-members .lbx-entry ul { margin: 6px 0 0; }
+.single-members .lbx-entry p { margin: 6px 0 0; }
+.single-members .lbx-entry strong a { color: var(--global-palette3, #16241B); text-decoration: underline; text-underline-offset: 3px; }
+.single-members .lbx-entry strong a:hover { color: var(--global-palette1, #0B5A22); }
+
+/* Sidebar stays in view while the CV scrolls */
+@media (min-width: 769px) {
+    .lbx-profile > aside { position: sticky; top: 130px; align-self: start; }
+}

@@ -46,6 +46,13 @@ function lab_save_entries($id, array $sections) {
     }
 }
 
+// One line reads as a sentence, several lines as bullets
+function lab_details_html($text) {
+    $lines = array_values(array_filter(array_map('trim', explode("\n", (string) $text)), 'strlen'));
+    if (count($lines) < 2) return $lines ? '<p>' . esc_html($lines[0]) . '</p>' : '';
+    return '<ul><li>' . implode('</li><li>', array_map('esc_html', $lines)) . '</li></ul>';
+}
+
 function lab_entries_html($id, $section, $title) {
     $list = lab_entries($id, $section);
     if (!$list) return '';
@@ -57,7 +64,7 @@ function lab_entries_html($id, $section, $title) {
         $meta = implode(' · ', array_filter([$e['place'], $dates]));
         $html .= '<div class="lbx-entry"><strong>' . $name . '</strong>'
             . ($meta ? '<div class="lbx-entry-meta">' . esc_html($meta) . '</div>' : '')
-            . ($e['details'] ? wpautop(esc_html($e['details'])) : '') . '</div>';
+            . lab_details_html($e['details']) . '</div>';
     }
     return $html . '</section>';
 }
