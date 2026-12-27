@@ -26,8 +26,8 @@ add_action('add_meta_boxes_members', function () {
 // Admin-only fields on the edit screen
 add_action('acf/init', function () {
     $fields = [];
-    foreach (['honorific' => ['Honorific', 'text'], 'start_date' => ['Start year', 'text'],
-        'end_date' => ['End year', 'text'], 'lab_work' => ['Role in the lab', 'text'],
+    foreach (['honorific' => ['Honorific', 'text'], 'start_date' => ['Start (YYYY-MM)', 'text'],
+        'end_date' => ['End (YYYY-MM)', 'text'], 'lab_work' => ['Role in the lab', 'text'],
         'no_page' => ['Hide profile page', 'true_false']] as $key => [$label, $type]) {
         $fields[] = ['key' => "field_lab_$key", 'name' => "member_$key",
             'label' => $label, 'type' => $type];
@@ -58,10 +58,13 @@ function lab_members_import_page() {
         $result = lab_members_import_csv($csv, !empty($_POST['update']));
         echo '<div class="notice notice-info"><p>' . esc_html($result) . '</p></div>';
     }
+    if (isset($_POST['lab_hide']) && check_admin_referer('lab_import')) {
+        echo '<div class="notice notice-success"><p>' . (int) lab_hide_emails() . ' email(s) made private.</p></div>';
+    }
     ?>
     <div class="wrap">
         <h1>Import members</h1>
-        <p>Only <code>name</code> is required. The first line names the columns, for example:</p>
+        <p><code>email</code> is the private login. <code>public_email</code> is shown on the profile. Only <code>name</code> is required. The first line names the columns, for example:</p>
         <pre>name,role,position,start_date,email
 Jane Doe,phd,PhD candidate,2024,jane@example.org</pre>
         <form method="post" enctype="multipart/form-data">
@@ -70,6 +73,12 @@ Jane Doe,phd,PhD candidate,2024,jane@example.org</pre>
             <p><textarea name="csv" rows="6" class="large-text code" placeholder="Or paste CSV here"></textarea></p>
             <p><label><input type="checkbox" name="update" value="1"> Update members with the same name</label></p>
             <button name="lab_import" class="button button-primary">Import</button>
+        </form>
+        <h2>Fix earlier imports</h2>
+        <form method="post">
+            <?php wp_nonce_field('lab_import'); ?>
+            <p>Turns public emails into private logins and removes them from profiles.</p>
+            <button name="lab_hide" class="button" onclick="return confirm('Hide member emails from public profiles?')">Make emails private</button>
         </form>
     </div>
     <?php

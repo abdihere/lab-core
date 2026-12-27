@@ -16,8 +16,11 @@ add_action('acf/save_post', function ($id) {
     $email = sanitize_email(get_post_meta($id, 'lab_login_email', true));
     delete_post_meta($id, 'lab_login_email');
     delete_post_meta($id, '_lab_login_email');
-    if (!$email) return;
+    if ($email) lab_link_login($id, $email);
+}, 20);
 
+// Link a member profile to the account for this email, creating it if needed (sends no mail)
+function lab_link_login($id, $email) {
     $user = get_user_by('email', $email);
     if ($user) {
         $uid = $user->ID;
@@ -27,5 +30,24 @@ add_action('acf/save_post', function ($id) {
             'user_pass' => wp_generate_password(32), 'display_name' => get_the_title($id),
             'role' => 'lab_member']);
     }
-    if (!is_wp_error($uid)) wp_update_post(['ID' => $id, 'post_author' => $uid]);
-}, 20);
+    if (is_wp_error($uid)) return false;
+    wp_update_post(['ID' => $id, 'post_author' => $uid]);
+    return true;
+}
+
+// Moves public emails into private accounts; a different, deliberate public email is kept
+function lab_hide_emails() {
+    $done = 0;
+    foreach (get_posts(['post_type' => 'members', 'numberposts' => -1, 'post_status' => 'any']) as $m) {
+        $email = sanitize_email(get_post_meta($m->ID, 'member_email', true));
+        if (!$email) continue;
+        $user = get_userdata($m->post_author);
+        $linked = $user && in_array('lab_member', $user->roles, true);
+        if ($linked ? strcasecmp($user->user_email, $email) === 0 : lab_link_login($m->ID, $email)) {
+            delete_post_meta($m->ID, 'member_email');
+            $done++;
+        }
+    }
+    do_action('litespeed_purge_all');
+    return $done;
+}

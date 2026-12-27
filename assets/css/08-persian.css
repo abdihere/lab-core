@@ -7,3 +7,14 @@ html[lang^="fa"] body {
 html[lang^="fa"] em,
 html[lang^="fa"] i { font-style: normal; }
 
+
+@font-face {
+    font-family: "Vazirmatn";
+    src: url("../fonts/Vazirmatn.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+/* Direction follows the first letter of each title */
+.entry-title, .lbx-name, .lbx-line { unicode-bidi: plaintext; }
+.lab-workshop[lang="fa"], .lab-fa .entry-title { font-family: "Vazirmatn", sans-serif; line-height: 1.9; }
+.lab-fa .entry-title { direction: rtl; text-align: right; }

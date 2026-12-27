@@ -69,9 +69,17 @@ function lab_p_display_name( $id ) {
 	return trim( $honorific . ' ' . $name );
 }
 
+// Stored as 2024 or 2024-09; anything else is shown as typed
+function lab_p_month( $value ) {
+	if ( ! preg_match( '/^(\d{4})-(0?[1-9]|1[0-2])$/', $value, $m ) ) {
+		return $value;
+	}
+	return gmdate( 'M Y', gmmktime( 0, 0, 0, (int) $m[2], 1, (int) $m[1] ) );
+}
+
 function lab_p_date_range( $id ) {
-	$start = lab_p_meta( $id, 'start_date' );
-	$end   = lab_p_meta( $id, 'end_date' );
+	$start = lab_p_month( lab_p_meta( $id, 'start_date' ) );
+	$end   = lab_p_month( lab_p_meta( $id, 'end_date' ) );
 	if ( $start === '' && $end === '' ) {
 		return lab_p_meta( $id, 'years' );
 	}
@@ -104,7 +112,7 @@ function lab_p_section( $title, $value, $class = '' ) {
 function lab_members_import_csv( $csv, $update_existing ) {
 	$csv     = preg_replace( '/^\xEF\xBB\xBF/', '', (string) $csv );
 	$lines   = preg_split( '/\r\n|\r|\n/', trim( $csv ) );
-	$columns = array( 'honorific', 'name', 'role', 'status', 'position', 'start_date', 'end_date', 'lab_work', 'email', 'no_page' );
+	$columns = array( 'honorific', 'name', 'role', 'status', 'position', 'start_date', 'end_date', 'lab_work', 'email', 'public_email', 'no_page' );
 	$parse   = static function ( $line ) {
 		return array_map( 'trim', array_map( 'strval', str_getcsv( $line, ',', '"', '\\' ) ) );
 	};
@@ -187,8 +195,11 @@ function lab_members_import_csv( $csv, $update_existing ) {
 				update_post_meta( $post_id, 'member_' . $key, lab_members_clean_date( $row[ $key ] ) );
 			}
 		}
+		if ( sanitize_email( $row['public_email'] ) !== '' ) {
+			update_post_meta( $post_id, 'member_email', sanitize_email( $row['public_email'] ) );
+		}
 		if ( sanitize_email( $row['email'] ) !== '' ) {
-			update_post_meta( $post_id, 'member_email', sanitize_email( $row['email'] ) );
+			lab_link_login( $post_id, sanitize_email( $row['email'] ) );
 		}
 		if ( in_array( strtolower( $row['no_page'] ), array( '1', 'yes', 'true' ), true ) ) {
 			update_post_meta( $post_id, 'member_no_page', '1' );
@@ -261,6 +272,9 @@ add_filter( 'the_content', function ( $content ) {
 	$main  = lab_p_section( 'About', $bio, 'lbx-bio' );
 	$main .= lab_p_section( 'My role in the lab', lab_p_meta( $id, 'lab_work' ), 'lbx-work' );
 
+	$main .= lab_p_section( 'Thesis', esc_html( lab_p_meta( $id, 'thesis' ) ) );
+	$main .= lab_p_section( 'Supervisor', esc_html( lab_p_meta( $id, 'supervisor' ) ) );
+
 	$sections = array(
 		'interests' => 'Research interests', 'education' => 'Education', 'research_experience' => 'Research experience',
 		'teaching' => 'Teaching', 'work' => 'Work experience', 'publications' => 'Publications',
@@ -271,6 +285,8 @@ add_filter( 'the_content', function ( $content ) {
 	foreach ( $sections as $field => $title ) {
 		$main .= lab_p_section( $title, lab_p_meta( $id, $field ) );
 	}
+
+	$main .= '<p class="lbx-updated">Last updated: ' . esc_html( get_the_modified_date( 'j F Y', $id ) ) . '</p>';
 
 	return '<div class="lbx-profile"><aside>' . $side . '</aside><div class="lbx-main">' . $main . '</div></div>';
 }, 20 );

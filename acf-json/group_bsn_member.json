@@ -118,6 +118,18 @@
       "selected": 0
     },
     {
+      "key": "field_bsn_member_thesis",
+      "label": "Thesis title",
+      "name": "member_thesis",
+      "type": "text"
+    },
+    {
+      "key": "field_bsn_member_supervisor",
+      "label": "Supervisor",
+      "name": "member_supervisor",
+      "type": "text"
+    },
+    {
       "key": "field_bsn_member_education",
       "label": "Education",
       "name": "member_education",
@@ -557,5 +569,5 @@
   "display_title": "",
   "enable_acf_abilities": 1,
   "ai_description": "",
-  "modified": 1798402499
+  "modified": 1798502499
 }

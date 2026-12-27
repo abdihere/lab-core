@@ -26,7 +26,7 @@ function lab_members_overview() {
             <div class="lab-group">
                 <h2><?php echo esc_html("$title (" . count($groups[$key]) . ')'); ?></h2>
                 <table class="widefat striped">
-                    <thead><tr><th>Photo</th><th>Name</th><th>Position</th><th>Role</th>
+                    <thead><tr><th>Photo</th><th>Name</th><th>Position</th><th>Start</th><th>End</th><th>Role</th>
                         <th>Alumni</th><th>Deceased</th><th>Show page</th><th>Login</th><th>Public email</th></tr></thead>
                     <tbody>
                     <?php foreach ($groups[$key] as [$m, $role, $alumni]) :
@@ -41,6 +41,8 @@ function lab_members_overview() {
                             <td><strong><a href="<?php echo esc_url(get_edit_post_link($id)); ?>"><?php echo esc_html(lab_p_display_name($id)); ?></a></strong>
                                 <br><a href="<?php echo esc_url(get_permalink($id)); ?>" target="_blank">View</a></td>
                             <td><?php echo esc_html($position); ?></td>
+                            <td><?php echo esc_html(lab_p_month(lab_p_meta($id, 'start_date'))); ?></td>
+                            <td><?php echo esc_html(lab_p_month(lab_p_meta($id, 'end_date'))); ?></td>
                             <td><select data-field="role">
                                 <?php foreach ($roles as $slug => $label) : ?>
                                     <option value="<?php echo esc_attr($slug); ?>" <?php selected($role, $slug); ?>><?php echo esc_html($label); ?></option>

@@ -24,6 +24,15 @@ patterns, Customizer and plugin settings).
 7. Activate **Lab Core**, then save Settings > Permalinks.
 8. Configure WP Mail SMTP, Magic Login, LiteSpeed and security settings.
 
+## Emails and privacy
+- A member's login email is private and lives on their user account.
+- The public email is optional and shown on the profile.
+- CSV columns: `email` (private login), `public_email`.
+
+## Dates and fonts
+- Member start and end: `2024` or `2024-09`.
+- `assets/fonts/Vazirmatn.woff2` is self-hosted (SIL OFL).
+
 ## Database-specific values
 - `inc/site.php` uses synced pattern IDs 1263 (header) and 1275 (footer).
 - A synced pattern titled `404` is used for missing pages.

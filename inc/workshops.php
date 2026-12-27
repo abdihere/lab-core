@@ -155,6 +155,10 @@ function lab_ws_mail($user_id, $workshop_id, $status) {
 }
 
 /* ---------- Workshop page ---------- */
+add_filter('body_class', function ($classes) {
+    if (is_singular('workshop') && lab_lang() === 'fa') $classes[] = 'lab-fa';
+    return $classes;
+});
 add_action('template_redirect', function () {
     if (is_singular('workshop')) do_action('litespeed_control_set_nocache', 'workshop registration');
 });
