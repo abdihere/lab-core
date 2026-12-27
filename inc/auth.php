@@ -169,7 +169,14 @@ add_shortcode('lab_my_account', function () {
     $profile = lab_my_profile();
     if ($profile && function_exists('acf_form')) {
         echo '<h2>My profile</h2><p><a href="' . esc_url(get_permalink($profile)) . '">View my public page</a></p>';
-        acf_form(['post_id' => $profile, 'field_groups' => ['group_lab_photo', 'group_bsn_member'],
+        // Old text boxes for entry sections show only while they still hold text
+        $fields = ['field_lab_photo'];
+        foreach (acf_get_fields('group_bsn_member') as $f) {
+            $section = substr($f['name'], strlen('member_'));
+            if ($f['type'] === 'tab' || (isset(LAB_ENTRY_SECTIONS[$section]) && !get_post_meta($profile, $f['name'], true))) continue;
+            $fields[] = $f['key'];
+        }
+        acf_form(['post_id' => $profile, 'fields' => $fields, 'html_after_fields' => lab_entries_form($profile),
             'uploader' => 'basic', 'submit_value' => 'Save profile', 'updated_message' => 'Profile saved.']);
     } elseif (current_user_can('manage_options')) {
         echo '<p>Admins edit profiles under Members in the dashboard.</p>';

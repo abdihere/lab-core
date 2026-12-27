@@ -39,6 +39,11 @@ patterns, Customizer and plugin settings).
 - Only admins and editors can open wp-admin.
 - Turn on Settings > General > Anyone can register, default role Subscriber.
 
+## CV entries
+- Stored in post meta `member_entries_<section>`.
+- A section with entries replaces its old text box on the public page.
+- Admins can import JSON from the member edit screen.
+
 ## Database-specific values
 - `inc/site.php` uses synced pattern IDs 1263 (header) and 1275 (footer).
 - A synced pattern titled `404` is used for missing pages.

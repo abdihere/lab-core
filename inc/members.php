@@ -283,7 +283,7 @@ add_filter( 'the_content', function ( $content ) {
 		'service' => 'Service', 'other' => 'Additional information',
 	);
 	foreach ( $sections as $field => $title ) {
-		$main .= lab_p_section( $title, lab_p_meta( $id, $field ) );
+		$main .= lab_entries_html( $id, $field, $title ) ?: lab_p_section( $title, lab_p_meta( $id, $field ) );
 	}
 
 	$main .= '<p class="lbx-updated">Last updated: ' . esc_html( get_the_modified_date( 'j F Y', $id ) ) . '</p>';
