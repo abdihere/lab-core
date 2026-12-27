@@ -1,0 +1,16 @@
+/* ========== HOME ========== */
+.pi-text,
+.pi-text > .kt-inside-inner-col { height: 100%; }
+.pi-text > .kt-inside-inner-col {
+    display: flex;
+    flex-direction: column;
+}
+.pi-text .wp-block-kadence-advancedbtn { margin-top: auto; }
+
+@media (max-width: 767px) {
+    .lab-numbers .kt-row-column-wrap {
+        grid-template-columns: repeat(2, 1fr) !important;
+        row-gap: 1.5rem;
+    }
+}
+

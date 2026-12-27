@@ -21,7 +21,6 @@ add_filter('enter_title_here', fn($t, $post) => $post->post_type === 'members' ?
 add_action('add_meta_boxes_members', function () {
     if (!current_user_can('edit_others_members')) return;
     remove_meta_box('authordiv', 'members', 'normal');
-    add_meta_box('authordiv', 'Linked user account', 'post_author_meta_box', 'members', 'side');
 });
 
 // Admin-only fields on the edit screen
@@ -102,7 +101,7 @@ function lab_members_overview() {
                             <td><?php echo esc_html(lab_p_meta($id, 'position')); ?></td>
                             <td><?php echo esc_html(lab_p_date_range($id)); ?></td>
                             <td style="word-break:break-all"><?php echo esc_html(lab_p_meta($id, 'email')); ?></td>
-                            <td><?php echo esc_html($linked ? $user->user_login : '—'); ?></td>
+                            <td><?php echo esc_html($linked ? $user->user_email : '—'); ?></td>
                             <td><?php echo esc_html($missing ? implode(', ', $missing) : '✓'); ?></td>
                         </tr>
                     <?php endforeach; ?>

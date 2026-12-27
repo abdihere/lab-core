@@ -1,0 +1,77 @@
+/* ========== HEADER ========== */
+header .wp-block-site-logo,
+.lab-header .wp-block-site-logo {
+    flex-shrink: 0;
+    width: 56px;
+}
+header .wp-block-site-logo img,
+.lab-header .wp-block-site-logo img {
+    width: 56px !important;
+    height: auto !important;
+}
+
+/* Title on exactly two lines (English pages) */
+html:not([lang^="fa"]) header .wp-block-site-title,
+html:not([lang^="fa"]) .lab-header .wp-block-site-title {
+    font-size: 0 !important;
+    line-height: 0;
+    margin: 0;
+    max-width: none;
+    flex-shrink: 0;
+}
+html:not([lang^="fa"]) header .wp-block-site-title::before,
+html:not([lang^="fa"]) .lab-header .wp-block-site-title::before {
+    content: "Brain Stimulation and\A Neuroplasticity Lab";
+    display: block;
+    white-space: pre;
+    font-size: 1rem;
+    line-height: 1.35;
+}
+
+/* Desktop menu: never wraps */
+@media (min-width: 1025px) {
+    header .kb-navigation,
+    .lab-header .kb-navigation { flex-wrap: nowrap; }
+
+    header .kb-nav-link-content,
+    .lab-header .kb-nav-link-content {
+        white-space: nowrap;
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
+    }
+}
+
+/* Narrower desktops: tighter menu, logo without title */
+@media (min-width: 1025px) and (max-width: 1350px) {
+    header .kb-nav-link-content,
+    .lab-header .kb-nav-link-content {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+        font-size: 0.85rem;
+    }
+    header .wp-block-site-title,
+    .lab-header .wp-block-site-title { display: none !important; }
+}
+
+/* Header menu hover */
+@media (min-width: 1025px) {
+    header .kb-nav-link-content,
+    .lab-header .kb-nav-link-content {
+        background-image: linear-gradient(var(--global-palette1), var(--global-palette1));
+        background-repeat: no-repeat;
+        background-position: bottom;
+        background-size: 100% 0;
+        transition: background-size 0.25s ease, color 0.25s ease;
+    }
+
+    header .kb-nav-link-content:hover,
+    header .kb-nav-link-content:focus-visible,
+    header .current-menu-item > .kb-link-wrap > a,
+    .lab-header .kb-nav-link-content:hover,
+    .lab-header .kb-nav-link-content:focus-visible,
+    .lab-header .current-menu-item > .kb-link-wrap > a {
+        background-size: 100% 100%;
+        color: var(--global-palette9) !important;
+    }
+}
+

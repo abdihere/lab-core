@@ -1,0 +1,7 @@
+/* ========== SHARED ========== */
+:root { --lab-gutter: 32px; }
+
+@media (max-width: 767px) {
+    :root { --lab-gutter: 12px; }
+}
+

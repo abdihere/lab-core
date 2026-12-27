@@ -1,10 +1,9 @@
 <?php
 defined('ABSPATH') || exit;
 
-// Printed late, like Additional CSS, so the same rules still win
 add_action('wp_head', function () {
-    $file = dirname(__DIR__) . '/assets/lab.css';
-    if (!file_exists($file)) return;
-    printf('<link rel="stylesheet" href="%s">' . "\n",
-        esc_url(plugins_url('assets/lab.css', __DIR__) . '?v=' . filemtime($file)));
+    foreach (glob(dirname(__DIR__) . '/assets/css/*.css') as $file) {
+        $url = plugins_url('assets/css/' . basename($file), __DIR__) . '?v=' . filemtime($file);
+        printf('<link rel="stylesheet" href="%s">' . "\n", esc_url($url));
+    }
 }, 102);

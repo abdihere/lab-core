@@ -1,0 +1,9 @@
+/* ========== PERSIAN (needs the Vazirmatn font) ========== */
+html[lang^="fa"] body {
+    font-family: "Vazirmatn", sans-serif;
+    line-height: 1.9;
+    letter-spacing: 0;
+}
+html[lang^="fa"] em,
+html[lang^="fa"] i { font-style: normal; }
+

@@ -20,6 +20,7 @@ add_action('init', function () {
             'public'              => true,
             'show_in_rest'        => $slug !== 'certificate',
             'exclude_from_search' => $slug === 'certificate',
+            'menu_icon'           => ['workshop' => 'dashicons-welcome-learn-more', 'publication' => 'dashicons-book-alt', 'gallery' => 'dashicons-format-gallery', 'facility' => 'dashicons-building', 'members' => 'dashicons-groups', 'certificate' => 'dashicons-awards'][$slug],
             'has_archive'         => $archive,
             'rewrite'             => ['slug' => $slug, 'with_front' => false],
             'supports'            => $slug === 'members'

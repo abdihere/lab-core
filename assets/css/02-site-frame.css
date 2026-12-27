@@ -1,0 +1,18 @@
+/* ========== SITE FRAME ========== */
+.lab-header,
+.lab-footer {
+    margin-left: var(--lab-gutter);
+    margin-right: var(--lab-gutter);
+}
+#inner-wrap {
+    margin: 0 var(--lab-gutter);
+    border: 1px solid var(--global-palette3);
+}
+#inner-wrap .content-area { margin: 0; }
+#inner-wrap .entry-content-wrap {
+    border: 0;
+    box-shadow: none;
+    padding: 6px;
+}
+[id] { scroll-margin-top: 90px; }
+

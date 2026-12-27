@@ -1,0 +1,28 @@
+/* ========== MEMBERS ARCHIVE PAGE (Kadence page wrappers) ========== */
+.page-id-members .entry-content,
+.page .kb-row-layout-idlab_members_row,
+.kb-row-layout-idlab_members_row,
+.kb-row-layout-idlab_members_row > .kt-row-column-wrap,
+.kadence-columnlab_members_col,
+.kadence-columnlab_members_col > .kt-inside-inner-col {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    grid-template-columns: 1fr !important;
+}
+
+.kt-adv-headinglab_members_h1 {
+    text-align: center !important;
+    margin: 0 auto 10px !important;
+    color: var(--global-palette3, #16241B);
+}
+
+.kt-adv-headinglab_members_sub {
+    text-align: center !important;
+    margin: 0 auto 32px !important;
+    max-width: 780px;
+    color: var(--global-palette4, #2D3B31);
+}
+
