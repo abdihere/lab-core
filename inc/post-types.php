@@ -23,7 +23,7 @@ add_action('init', function () {
             'menu_icon'           => ['workshop' => 'dashicons-welcome-learn-more', 'publication' => 'dashicons-book-alt', 'gallery' => 'dashicons-format-gallery', 'facility' => 'dashicons-building', 'members' => 'dashicons-groups', 'certificate' => 'dashicons-awards'][$slug],
             'has_archive'         => $archive,
             'rewrite'             => ['slug' => $slug, 'with_front' => false],
-            'supports'            => $slug === 'members'
+            'supports'            => in_array($slug, ['members', 'workshop'], true)
                 ? ['title', 'thumbnail', 'author']
                 : ['title', 'editor', 'thumbnail', 'excerpt', 'author'],
             // singular and plural must differ, or permissions break
