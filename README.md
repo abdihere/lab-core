@@ -33,6 +33,12 @@ patterns, Customizer and plugin settings).
 - Member start and end: `2024` or `2024-09`.
 - `assets/fonts/Vazirmatn.woff2` is self-hosted (SIL OFL).
 
+## Accounts
+- `/sign-in/`, `/sign-up/` and `/my-account/` are created automatically.
+- Sign-in is by emailed link (Magic Login). Passwords work only for admins.
+- Only admins and editors can open wp-admin.
+- Turn on Settings > General > Anyone can register, default role Subscriber.
+
 ## Database-specific values
 - `inc/site.php` uses synced pattern IDs 1263 (header) and 1275 (footer).
 - A synced pattern titled `404` is used for missing pages.
