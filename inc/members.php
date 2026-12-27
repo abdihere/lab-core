@@ -248,7 +248,7 @@ add_filter( 'the_content', function ( $content ) {
 	}
 
 	$links  = '';
-	$labels = array( 'scholar' => 'Google Scholar', 'researchgate' => 'ResearchGate', 'orcid' => 'ORCID', 'github' => 'GitHub', 'linkedin' => 'LinkedIn', 'website' => 'Website' );
+	$labels = array( 'scholar' => 'Google Scholar', 'researchgate' => 'ResearchGate', 'orcid' => 'ORCID', 'osf' => 'OSF', 'github' => 'GitHub', 'linkedin' => 'LinkedIn', 'website' => 'Website' );
 	foreach ( $labels as $field => $label ) {
 		$url = lab_p_meta( $id, $field );
 		if ( $url !== '' ) {
@@ -277,7 +277,7 @@ add_filter( 'the_content', function ( $content ) {
 
 	$sections = array(
 		'interests' => 'Research interests', 'education' => 'Education', 'research_experience' => 'Research experience',
-		'teaching' => 'Teaching', 'work' => 'Work experience', 'publications' => 'Publications',
+		'teaching' => 'Teaching', 'work' => 'Work experience', 'volunteer' => 'Volunteer experience', 'software' => 'Software', 'publications' => 'Publications',
 		'conferences' => 'Conferences', 'grants' => 'Grants', 'awards' => 'Awards',
 		'training' => 'Workshops and training', 'skills' => 'Skills', 'languages' => 'Languages',
 		'service' => 'Service', 'other' => 'Additional information',

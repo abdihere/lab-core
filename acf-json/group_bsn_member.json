@@ -514,6 +514,12 @@
       "placeholder": ""
     },
     {
+      "key": "field_bsn_member_osf",
+      "label": "OSF",
+      "name": "member_osf",
+      "type": "url"
+    },
+    {
       "key": "field_bsn_member_github",
       "label": "GitHub",
       "name": "member_github",
@@ -569,5 +575,5 @@
   "display_title": "",
   "enable_acf_abilities": 1,
   "ai_description": "",
-  "modified": 1798502499
+  "modified": 1798602499
 }

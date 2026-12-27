@@ -4,7 +4,7 @@ defined('ABSPATH') || exit;
 
 const LAB_ENTRY_SECTIONS = [
     'education' => 'Education', 'research_experience' => 'Research experience', 'teaching' => 'Teaching',
-    'work' => 'Work experience', 'publications' => 'Publications', 'conferences' => 'Conferences',
+    'work' => 'Work experience', 'volunteer' => 'Volunteer experience', 'software' => 'Software', 'publications' => 'Publications', 'conferences' => 'Conferences',
     'grants' => 'Grants', 'awards' => 'Awards', 'training' => 'Workshops and training', 'service' => 'Service',
 ];
 const LAB_ENTRY_FIELDS = ['title' => 'Title', 'place' => 'Organization or venue', 'start' => 'Start (2024-09)',
@@ -118,15 +118,21 @@ add_action('add_meta_boxes_members', function () {
     }, 'members');
 });
 
-add_action('save_post_members', function ($id) {
+add_action('save_post', function ($id) {
+    if (get_post_type($id) !== 'members') return;
     if (!isset($_POST['lab_entries_nonce']) || !wp_verify_nonce($_POST['lab_entries_nonce'], 'lab_entries')
         || !current_user_can('manage_options') || wp_is_post_revision($id)) return;
     $sections = (array) wp_unslash($_POST['lab_entries'] ?? []);
     $json = json_decode(trim((string) wp_unslash($_POST['lab_entries_json'] ?? '')), true);
     if (is_array($json)) {
         $sections = array_merge($sections, array_intersect_key($json, LAB_ENTRY_SECTIONS));
-        foreach (['bio', 'interests', 'skills', 'languages'] as $k) {
-            if (!empty($json[$k])) update_post_meta($id, "member_$k", wp_slash(wp_kses_post($json[$k])));
+        // An imported section also clears its old text box, so it cannot reappear
+        foreach (array_keys(array_intersect_key($json, LAB_ENTRY_SECTIONS)) as $k) update_post_meta($id, "member_$k", '');
+        foreach (['bio', 'interests', 'skills', 'languages', 'other'] as $k) {
+            if (isset($json[$k])) update_post_meta($id, "member_$k", wp_slash(wp_kses_post($json[$k])));
+        }
+        foreach (['linkedin', 'github', 'orcid', 'researchgate', 'osf', 'website'] as $k) {
+            if (isset($json[$k])) update_post_meta($id, "member_$k", esc_url_raw($json[$k]));
         }
     }
     lab_save_entries($id, $sections);
