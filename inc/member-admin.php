@@ -58,9 +58,6 @@ function lab_members_import_page() {
         $result = lab_members_import_csv($csv, !empty($_POST['update']));
         echo '<div class="notice notice-info"><p>' . esc_html($result) . '</p></div>';
     }
-    if (isset($_POST['lab_hide']) && check_admin_referer('lab_import')) {
-        echo '<div class="notice notice-success"><p>' . (int) lab_hide_emails() . ' email(s) made private.</p></div>';
-    }
     ?>
     <div class="wrap">
         <h1>Import members</h1>
@@ -73,12 +70,6 @@ Jane Doe,phd,PhD candidate,2024,jane@example.org</pre>
             <p><textarea name="csv" rows="6" class="large-text code" placeholder="Or paste CSV here"></textarea></p>
             <p><label><input type="checkbox" name="update" value="1"> Update members with the same name</label></p>
             <button name="lab_import" class="button button-primary">Import</button>
-        </form>
-        <h2>Fix earlier imports</h2>
-        <form method="post">
-            <?php wp_nonce_field('lab_import'); ?>
-            <p>Turns public emails into private logins and removes them from profiles.</p>
-            <button name="lab_hide" class="button" onclick="return confirm('Hide member emails from public profiles?')">Make emails private</button>
         </form>
     </div>
     <?php

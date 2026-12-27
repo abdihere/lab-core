@@ -34,20 +34,3 @@ function lab_link_login($id, $email) {
     wp_update_post(['ID' => $id, 'post_author' => $uid]);
     return true;
 }
-
-// Moves public emails into private accounts; a different, deliberate public email is kept
-function lab_hide_emails() {
-    $done = 0;
-    foreach (get_posts(['post_type' => 'members', 'numberposts' => -1, 'post_status' => 'any']) as $m) {
-        $email = sanitize_email(get_post_meta($m->ID, 'member_email', true));
-        if (!$email) continue;
-        $user = get_userdata($m->post_author);
-        $linked = $user && in_array('lab_member', $user->roles, true);
-        if ($linked ? strcasecmp($user->user_email, $email) === 0 : lab_link_login($m->ID, $email)) {
-            delete_post_meta($m->ID, 'member_email');
-            $done++;
-        }
-    }
-    do_action('litespeed_purge_all');
-    return $done;
-}

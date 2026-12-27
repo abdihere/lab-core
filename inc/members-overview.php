@@ -41,8 +41,8 @@ function lab_members_overview() {
                             <td><strong><a href="<?php echo esc_url(get_edit_post_link($id)); ?>"><?php echo esc_html(lab_p_display_name($id)); ?></a></strong>
                                 <br><a href="<?php echo esc_url(get_permalink($id)); ?>" target="_blank">View</a></td>
                             <td><?php echo esc_html($position); ?></td>
-                            <td><?php echo esc_html(lab_p_month(lab_p_meta($id, 'start_date'))); ?></td>
-                            <td><?php echo esc_html(lab_p_month(lab_p_meta($id, 'end_date'))); ?></td>
+                            <td><input type="text" data-field="start_date" value="<?php echo esc_attr(lab_p_meta($id, 'start_date')); ?>" placeholder="YYYY-MM" pattern="\d{4}(-(0[1-9]|1[0-2]))?|Present" style="width:8em"></td>
+                            <td><input type="text" data-field="end_date" value="<?php echo esc_attr(lab_p_meta($id, 'end_date')); ?>" placeholder="YYYY-MM" pattern="\d{4}(-(0[1-9]|1[0-2]))?|Present" style="width:8em"></td>
                             <td><select data-field="role">
                                 <?php foreach ($roles as $slug => $label) : ?>
                                     <option value="<?php echo esc_attr($slug); ?>" <?php selected($role, $slug); ?>><?php echo esc_html($label); ?></option>
@@ -76,6 +76,7 @@ function lab_members_overview() {
     box.addEventListener('change', async e => {
         const el = e.target, field = el.dataset.field;
         if (!field) return;
+        if (!el.reportValidity()) return;
         el.disabled = true;
         const body = new URLSearchParams({
             action: 'lab_quick', _ajax_nonce: box.dataset.nonce,
@@ -84,7 +85,7 @@ function lab_members_overview() {
         });
         const res = await fetch(ajaxurl, { method: 'POST', body }).catch(() => null);
         if (!res || !res.ok) { alert('Not saved. The page will reload.'); location.reload(); return; }
-        if (field === 'page') el.disabled = false; else location.reload();
+        if (field === 'page' || field.endsWith('_date')) el.disabled = false; else location.reload();
     });
     </script>
     <?php
@@ -102,6 +103,12 @@ add_action('wp_ajax_lab_quick', function () {
         case 'alumni': wp_set_object_terms($id, $value ? ['alumni'] : [], 'member_status'); break;
         case 'page': update_post_meta($id, 'member_no_page', $value ? '' : '1'); break;
         case 'deceased': update_post_meta($id, 'member_deceased', $value); break;
+        case 'start_date':
+        case 'end_date':
+            $date = lab_members_clean_date(wp_unslash($_POST['value'] ?? ''));
+            if (!preg_match('/^(\d{4}(-(0[1-9]|1[0-2]))?|Present)?$/', $date)) wp_send_json_error(null, 400);
+            update_post_meta($id, 'member_' . sanitize_key($_POST['field']), $date);
+            break;
         default: wp_send_json_error(null, 400);
     }
     do_action('litespeed_purge_all');
