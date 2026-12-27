@@ -75,7 +75,7 @@ function lab_p_date_range( $id ) {
 	if ( $start === '' && $end === '' ) {
 		return lab_p_meta( $id, 'years' );
 	}
-	if ( $end === '' && ! has_term( 'alumni', 'member_status', $id ) ) {
+	if ( $end === '' && lab_p_meta( $id, 'deceased' ) !== '1' && ! has_term( 'alumni', 'member_status', $id ) ) {
 		$end = 'Present';
 	}
 	if ( $start === '' ) {
@@ -90,12 +90,6 @@ function lab_p_placeholder() {
 		. '</div>';
 }
 
-function lab_p_photo( $id ) {
-	if ( has_post_thumbnail( $id ) ) {
-		return '<div class="lbx-media">' . get_the_post_thumbnail( $id, 'medium_large' ) . '</div>';
-	}
-	return lab_p_placeholder();
-}
 
 function lab_p_section( $title, $value, $class = '' ) {
 	if ( $value === '' ) {

@@ -27,7 +27,7 @@ function lab_members_overview() {
                 <h2><?php echo esc_html("$title (" . count($groups[$key]) . ')'); ?></h2>
                 <table class="widefat striped">
                     <thead><tr><th>Photo</th><th>Name</th><th>Position</th><th>Role</th>
-                        <th>Alumni</th><th>Show page</th><th>Login</th><th>Public email</th></tr></thead>
+                        <th>Alumni</th><th>Deceased</th><th>Show page</th><th>Login</th><th>Public email</th></tr></thead>
                     <tbody>
                     <?php foreach ($groups[$key] as [$m, $role, $alumni]) :
                         $id = $m->ID;
@@ -47,6 +47,7 @@ function lab_members_overview() {
                                 <?php endforeach; ?>
                             </select></td>
                             <td><input type="checkbox" data-field="alumni" <?php checked($alumni); ?>></td>
+                            <td><input type="checkbox" data-field="deceased" <?php checked(lab_p_meta($id, 'deceased'), '1'); ?>></td>
                             <td><input type="checkbox" data-field="page" <?php checked(lab_p_meta($id, 'no_page') !== '1'); ?>></td>
                             <td><?php echo $login ? '<span title="' . esc_attr($login) . '">✓ Set</span>' : '—'; ?></td>
                             <td><?php echo esc_html($public); ?></td>
@@ -98,6 +99,7 @@ add_action('wp_ajax_lab_quick', function () {
         case 'role': lab_members_set_role($id, $value); break;
         case 'alumni': wp_set_object_terms($id, $value ? ['alumni'] : [], 'member_status'); break;
         case 'page': update_post_meta($id, 'member_no_page', $value ? '' : '1'); break;
+        case 'deceased': update_post_meta($id, 'member_deceased', $value); break;
         default: wp_send_json_error(null, 400);
     }
     do_action('litespeed_purge_all');
