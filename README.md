@@ -1,12 +1,34 @@
 # Neuroplasticity Lab
 
-Custom WordPress plugin for a our lab website.
+WordPress plugin (`lab-core`) for a research lab website: content types, roles,
+member CV pages, member admin and styling.
 
-## Planned features
-- Custom roles for editors, members and subscribers
-- Member CV pages
-- Workshop registration
-- Certificates with permanent links
+## Set up from scratch
+The repo holds code only. To restore an existing site you also need a backup of
+the **database** and **wp-content/uploads** (pages, members, menus, synced
+patterns, Customizer and plugin settings).
 
-## Stack
-WordPress, PHP, Kadence, ACF, GitHub Actions
+1. Install WordPress and restore the backup, if you have one.
+2. Install the Kadence theme.
+3. Install plugins: Advanced Custom Fields, Kadence Blocks, Kadence Security,
+   LiteSpeed Cache, Magic Login, WP Mail SMTP.
+4. Create an FTP account limited to `wp-content/plugins/lab-core`.
+5. Clone this repo and create `.env` (never commit it):
+
+       FTP_HOST='server name matching the FTP certificate'
+       FTP_USER='user@example.org'
+       LFTP_PASSWORD='password'
+       SITE_URL='https://example.org'
+
+6. Run `./deploy.sh` (needs `bash`, `php`, `lftp`, `curl`).
+7. Activate **Lab Core**, then save Settings > Permalinks.
+8. Configure WP Mail SMTP, Magic Login, LiteSpeed and security settings.
+
+## Database-specific values
+- `inc/site.php` uses synced pattern IDs 1263 (header) and 1275 (footer).
+- A synced pattern titled `404` is used for missing pages.
+- The photo placeholder is a file in `wp-content/uploads`.
+
+## Daily work
+Commit, `git push`, `./deploy.sh`. Deleted or renamed files must also be
+removed from the server by hand.

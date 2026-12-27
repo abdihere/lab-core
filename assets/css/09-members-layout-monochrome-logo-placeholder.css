@@ -314,10 +314,6 @@ a.lbx-card:hover {
     }
 }
 
-/* Slightly wider sidebar so long names fit on one line */
-.lbx-profile {
-    grid-template-columns: 310px minmax(0, 1fr);
-}
 
 /* Keep the full name on one line without breaking at hyphens */
 .single-members .entry-content .lbx-profile .lbx-name {
@@ -326,7 +322,7 @@ a.lbx-card:hover {
     line-height: 1.25 !important;
     font-weight: 700;
     color: var(--global-palette3, #16241B);
-    white-space: nowrap;
+    white-space: normal;
 }
 
 /* More breathing room between CV sections */
