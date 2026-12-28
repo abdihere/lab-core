@@ -9,7 +9,7 @@ function lab_caps($plural) {
 }
 
 add_action('init', function () {
-    $version = '2'; // raise this whenever roles change
+    $version = '3'; // raise this whenever roles change
     if (get_option('lab_roles_version') === $version) return;
 
     $admin = get_role('administrator');
@@ -26,8 +26,9 @@ add_action('init', function () {
         + $news + lab_caps('workshops') + lab_caps('publications') + lab_caps('galleries'));
 
     remove_role('lab_member');
-    add_role('lab_member', 'Lab Member', ['read' => true, 'upload_files' => true,
-        'edit_members' => true, 'edit_published_members' => true]);
+    // Members save through our own form (lab_can_edit). Edit rights here would open the REST API,
+    // where they could rename or unpublish their profile.
+    add_role('lab_member', 'Lab Member', ['read' => true]);
 
     update_option('lab_roles_version', $version);
 }, 20);
