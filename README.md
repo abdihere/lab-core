@@ -37,6 +37,7 @@ patterns, Customizer and plugin settings).
 - `/sign-in/`, `/sign-up/` and `/my-account/` are created automatically.
 - Sign-in is by emailed link (Magic Login). Passwords work only for admins.
 - Only admins and editors can open wp-admin.
+- Invitations: Members > Overview has an Invite button per member with a login email, and a test button that emails only you. Nothing is sent automatically.
 - Turn on Settings > General > Anyone can register, default role Subscriber.
 
 ## Member editor
