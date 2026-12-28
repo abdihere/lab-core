@@ -5,6 +5,8 @@
 defined('ABSPATH') || exit;
 
 foreach (glob(__DIR__ . '/inc/*.php') as $file) {
+    // PHP rechecks cached files one by one, so right after a deploy it could run new and old files together
+    if (function_exists('opcache_invalidate')) @opcache_invalidate($file);
     require_once $file;
 }
 
