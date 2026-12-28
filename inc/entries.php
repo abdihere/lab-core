@@ -97,7 +97,7 @@ function lab_entries_form($id) {
         $html .= '</div><template>' . lab_entry_row($section, '__i__') . '</template>'
             . '<button type="button" class="lab-add">Add entry</button></details>';
     }
-    return $html . lab_import_field() . "</div><script>
+    return $html . "</div><script>
 document.getElementById('lab-entries').addEventListener('click', function (e) {
     if (e.target.matches('.lab-add')) {
         var box = e.target.closest('details');
@@ -112,7 +112,6 @@ document.getElementById('lab-entries').addEventListener('click', function (e) {
 .lab-entry .lab-details { grid-column: 1 / -1; }
 .lab-entry button { justify-self: start; }
 #lab-entries details { margin: 12px 0; }
-.lab-import textarea { width: 100%; }
 </style>";
 }
 
@@ -133,12 +132,14 @@ Unpaid roles go in volunteer, not work. Omit keys the CV has nothing for.
 PROMPT;
 
 function lab_import_field() {
-    return '<details class="lab-import"><summary>Fill this from your CV with AI</summary>'
-        . '<ol><li>Copy the prompt below.</li><li>Give it to an AI assistant with your CV. Remove private details from the CV first.</li>'
-        . '<li>Paste the JSON it returns into the import box, then save.</li><li>Check every entry, since AI can get details wrong.</li></ol>'
-        . '<textarea readonly rows="8" onclick="this.select()">' . esc_textarea(LAB_AI_PROMPT) . '</textarea>'
-        . '<p><label>Import box (replaces the sections it contains)<br>'
-        . '<textarea name="lab_entries_json" rows="6"></textarea></label></p></details>';
+    return '<div class="lab-import"><p><strong style="font-size:1.15em">Import from JSON</strong><br>'
+        . 'Replaces the sections the JSON contains.</p>'
+        . '<textarea name="lab_entries_json" rows="8" aria-label="Import from JSON"></textarea>'
+        . '<details><summary><strong>How to make the JSON from your CV with AI</strong></summary>'
+        . '<ol><li>Remove private details from your CV.</li><li>Give the AI your CV and the prompt below.</li>'
+        . '<li>Paste its reply into the box above, then save.</li><li>Check every entry, since AI can get details wrong.</li></ol>'
+        . '<textarea readonly rows="8" aria-label="AI prompt" onclick="this.select()">' . esc_textarea(LAB_AI_PROMPT) . '</textarea></details>'
+        . '<style>.lab-import { margin: 24px 0; padding: 16px; border: 2px solid; } .lab-import textarea { width: 100%; }</style></div>';
 }
 
 // Accepts plain JSON or JSON inside a ``` code block
@@ -180,6 +181,9 @@ add_action('add_meta_boxes_members', function () {
     add_meta_box('lab_entries', 'CV entries', function ($post) {
         wp_nonce_field('lab_entries', 'lab_entries_nonce');
         echo lab_entries_form($post->ID);
+    }, 'members');
+    add_meta_box('lab_import', 'Import from JSON', function () {
+        echo lab_import_field();
         echo '<p><button type="submit" name="save" value="Update" class="button button-primary">Save and import</button></p>';
     }, 'members');
 });

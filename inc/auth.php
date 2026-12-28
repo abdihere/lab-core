@@ -176,7 +176,7 @@ add_shortcode('lab_my_account', function () {
             if ($f['type'] === 'tab' || (isset(LAB_ENTRY_SECTIONS[$section]) && !get_post_meta($profile, $f['name'], true))) continue;
             $fields[] = $f['key'];
         }
-        acf_form(['post_id' => $profile, 'fields' => $fields, 'html_after_fields' => lab_entries_form($profile),
+        acf_form(['post_id' => $profile, 'fields' => $fields, 'html_after_fields' => lab_entries_form($profile) . lab_import_field(),
             'uploader' => 'basic', 'submit_value' => 'Save profile', 'updated_message' => 'Profile saved.']);
     } elseif (current_user_can('manage_options')) {
         echo '<p>Admins edit profiles under Members in the dashboard.</p>';

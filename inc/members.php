@@ -99,6 +99,11 @@ function lab_p_placeholder() {
 }
 
 
+// "Programming: Python" reads as a bold subheading
+function lab_bold_labels( $text ) {
+	return preg_replace( '/(^|>)([^:<>\r\n]{2,40}):(?=\s)/m', '$1<strong>$2:</strong>', $text );
+}
+
 function lab_p_section( $title, $value, $class = '' ) {
 	if ( $value === '' ) {
 		return '';
@@ -283,7 +288,7 @@ add_filter( 'the_content', function ( $content ) {
 		'languages' => 'Languages', 'service' => 'Service', 'other' => 'Additional information',
 	);
 	foreach ( $sections as $field => $title ) {
-		$main .= lab_entries_html( $id, $field, $title ) ?: lab_p_section( $title, lab_p_meta( $id, $field ) );
+		$main .= lab_entries_html( $id, $field, $title ) ?: lab_p_section( $title, 'skills' === $field ? lab_bold_labels( lab_p_meta( $id, $field ) ) : lab_p_meta( $id, $field ) );
 	}
 
 	$main .= '<p class="lbx-updated">Last updated: ' . esc_html( get_the_modified_date( 'j F Y', $id ) ) . '</p>';

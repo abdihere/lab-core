@@ -7,6 +7,15 @@ add_action('wp_footer', function () {
     ?>
 <script>
 (function () {
+    var box = document.querySelector('.lbx-profile'), side = box && box.querySelector(':scope > aside');
+    function pin() {
+        side.style.top = side.style.position = '';
+        if (innerWidth < 769) return;
+        var top = box.getBoundingClientRect().top + scrollY;
+        if (top + side.offsetHeight > innerHeight) side.style.position = 'static'; // screen too short to pin
+        else side.style.top = top + 'px';
+    }
+    if (side) { addEventListener('load', pin); addEventListener('resize', pin); pin(); }
     var heads = document.querySelectorAll('.lbx-main h2');
     if (heads.length < 3) return;
     var nav = document.createElement('nav'), links = [];
