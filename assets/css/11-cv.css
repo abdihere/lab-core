@@ -23,3 +23,14 @@
 .lbx-s-software .lbx-entry strong { margin-right: 10px; }
 .lbx-s-software .lbx-entry-meta { display: inline-block; padding: 0 8px; font-size: 0.72rem; text-transform: uppercase;
     letter-spacing: 0.06em; color: var(--global-palette1, #0B5A22); border: 1px solid currentColor; }
+
+/* Wider CV; on large screens the rail sits inside the page width so both margins match */
+.single-members .content-container.site-container { max-width: none; }
+.single-members .entry-content { max-width: 1440px; }
+@media (min-width: 1500px) {
+    .single-members .entry-content { padding-right: 244px; }
+    .lbx-rail { right: max(56px, calc((100vw - 1440px) / 2 + 24px)); }
+}
+
+/* No shadow under content boxes anywhere */
+.content-bg, .entry, .entry-content-wrap, .single-entry, .loop-entry { box-shadow: none !important; }

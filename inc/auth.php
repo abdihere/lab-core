@@ -50,6 +50,11 @@ add_action('template_redirect', function () {
     if (!is_page(array_keys(LAB_PAGES))) return;
     do_action('litespeed_control_set_nocache', 'account pages');
     nocache_headers();
+    // The header's person icon points here
+    if (is_page('my-account') && !is_user_logged_in()) {
+        wp_safe_redirect(lab_url('sign-in'));
+        exit;
+    }
 }, 5);
 
 /* ---------- Sign in ---------- */
@@ -165,6 +170,8 @@ add_shortcode('lab_my_account', function () {
         }
         echo '</ul>';
     }
+
+    if (lab_is_staff()) echo '<p><a href="' . esc_url(admin_url()) . '">Open the dashboard</a></p>';
 
     $profile = lab_my_profile();
     if ($profile && function_exists('acf_form')) {
