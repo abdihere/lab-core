@@ -133,14 +133,12 @@ Unpaid roles go in volunteer, not work. Omit keys the CV has nothing for.
 PROMPT;
 
 function lab_import_field() {
-    return '<div class="lab-import"><p><strong style="font-size:1.15em">Import from JSON</strong><br>'
-        . 'Replaces the sections the JSON contains.</p>'
-        . '<textarea name="lab_entries_json" rows="8" aria-label="Import from JSON"></textarea>'
-        . '<details><summary><strong>How to make the JSON from your CV with AI</strong></summary>'
-        . '<ol><li>Remove private details from your CV.</li><li>Give the AI your CV and the prompt below.</li>'
-        . '<li>Paste its reply into the box above, then save.</li><li>Check every entry, since AI can get details wrong.</li></ol>'
-        . '<textarea readonly rows="8" aria-label="AI prompt" onclick="this.select()">' . esc_textarea(LAB_AI_PROMPT) . '</textarea></details>'
-        . '<style>.lab-import { margin: 24px 0; padding: 16px; border: 2px solid; } .lab-import textarea { width: 100%; }</style></div>';
+    return '<div class="lab-import"><p><strong>1. Get the text.</strong> Remove private details from your CV, then give it to an AI assistant with this prompt.</p>'
+        . '<textarea readonly rows="5" aria-label="AI prompt" onclick="this.select()">' . esc_textarea(LAB_AI_PROMPT) . '</textarea>'
+        . '<p><button type="button" class="button lab-copy" onclick="var b=this;navigator.clipboard.writeText(b.closest(\'.lab-import\').querySelector(\'textarea\').value).then(function(){b.textContent=\'Copied\'})">Copy prompt</button></p>'
+        . '<p><strong>2. Paste the reply here.</strong> It replaces only the sections it contains. Check every entry afterwards, since AI can get details wrong.</p>'
+        . '<textarea name="lab_entries_json" rows="6" aria-label="JSON from the AI" placeholder="{ &quot;bio&quot;: &quot;...&quot; }"></textarea>'
+        . '<style>.lab-import textarea { width: 100%; }</style></div>';
 }
 
 // Accepts plain JSON or JSON inside a ``` code block

@@ -23,6 +23,7 @@
             const template = document.getElementById('lab-' + section);
             form.elements.section.value = section;
             form.querySelector('h2').textContent = template.dataset.title;
+            form.querySelector('[type=submit]').textContent = template.dataset.submit || 'Save changes';
             fields.replaceChildren(template.content.cloneNode(true));
             fields.querySelectorAll('.lab-title input').forEach(input => { input.required = true; });
             if (fields.querySelector('.lab-rows:empty') && !fields.querySelector('.lab-f')) addRow();

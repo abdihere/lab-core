@@ -27,12 +27,13 @@ function lab_field($name, $label, $value, $help = '', $rows = 0, $type = 'text')
     return '<label class="lab-f"><span>' . esc_html($label) . '</span>'
         . ($help ? '<small>' . esc_html($help) . '</small>' : '')
         . ($rows ? "<textarea $attr rows=\"$rows\">" . esc_textarea($value) . '</textarea>'
-            : "<input type=\"$type\" $attr value=\"" . esc_attr($value) . '">') . '</label>';
+            : "<input type=\"$type\" $attr" . ($type === 'url' ? ' placeholder="https://"' : '') . " value=\"" . esc_attr($value) . '">') . '</label>';
 }
 
 function lab_edit_button($key, $label, $section = '') {
     return '<button type="button" class="lab-edit" data-edit="' . esc_attr($key) . '" aria-haspopup="dialog"'
-        . ($section ? ' aria-label="' . esc_attr("Edit $section") . '"' : '') . '>' . esc_html($label) . '</button>';
+        . ($section ? ' aria-label="' . esc_attr("Edit $section") . '"' : '') . '>'
+        . ($section ? '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10.5 2.5l3 3-8 8H2.5v-3z"/></svg>' : '') . esc_html($label) . '</button>';
 }
 
 // Admins edit any profile; everyone else only the one linked to their account
@@ -52,7 +53,7 @@ function lab_profile_editing($id) {
         filemtime(dirname(__DIR__) . '/assets/account.js'), true);
     $mine = (int) get_post_field('post_author', $id) === get_current_user_id() && $id === lab_my_profile();
     $html = '<nav class="lab-bar" aria-label="Edit profile">'
-        . (current_user_can('manage_options') ? '<span>Editing as admin</span>' : '')
+        . '<span>' . (current_user_can('manage_options') ? 'Editing as admin.' : 'This is your page.') . ' Visitors don’t see these controls.</span>'
         . lab_edit_button('import', 'Import CV');
     if ($mine) {
         $html .= '<a href="' . esc_url(add_query_arg('workshops', 1, lab_url('my-account'))) . '">My workshops</a>'
@@ -88,7 +89,7 @@ add_filter('body_class', function ($classes) {
 function lab_editor($id) {
     $meta = fn($key) => lab_p_meta($id, $key);
     $cv = wp_get_attachment_url((int) $meta('cv'));
-    $html = '<dialog id="lab-editor" aria-labelledby="lab-title"><form method="post" enctype="multipart/form-data" action="' . esc_url(admin_url('admin-post.php')) . '">'
+    $html = '<dialog id="lab-editor" class="content-bg" aria-labelledby="lab-title"><form method="post" enctype="multipart/form-data" action="' . esc_url(admin_url('admin-post.php')) . '">'
         . '<input type="hidden" name="action" value="lab_profile">'
         . '<input type="hidden" name="profile" value="' . (int) $id . '">'
         . '<input type="hidden" name="section">' . wp_nonce_field('lab_profile_' . $id, '_wpnonce', true, false)
@@ -127,7 +128,7 @@ function lab_editor($id) {
         $html .= '</div><template>' . lab_entry_row($key, '__i__') . '</template>'
             . '<button type="button" class="lab-add">Add entry</button></template>';
     }
-    return $html . '<template id="lab-import" data-title="Import CV">' . lab_import_field() . '</template>';
+    return $html . '<template id="lab-import" data-title="Import CV" data-submit="Import">' . lab_import_field() . '</template>';
 }
 
 add_shortcode('lab_my_account', function () {

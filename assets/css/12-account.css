@@ -12,7 +12,8 @@
     border: 1px solid var(--rule);
     border-top: 3px solid var(--green);
 }
-.lab-card h1, .lab-dash #lab-title { margin: 0 0 16px; font-size: 1.55rem; }
+.lab-card h1 { margin: 0 0 16px; font-size: 1.55rem; }
+#lab-title { margin: 0 0 20px; padding-bottom: 10px; font-size: 1.2rem; line-height: 1.3; letter-spacing: .04em; color: var(--green); border-bottom: 2px solid; }
 .lab-card form { margin: 24px 0; }
 .lab-card label, .lab-f span, .lab-entry label { display: block; font-weight: 600; }
 .lab-card input:not([type="checkbox"]):not([type="hidden"]), #lab-editor input:not([type="checkbox"]), #lab-editor textarea {
@@ -30,26 +31,43 @@
     display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
 }
 .lab-dash > header, .lbx-main h2:has(.lab-edit) { justify-content: space-between; }
-.lab-bar { justify-content: flex-end; margin-bottom: 20px; }
-.lab-bar a, .lab-dash nav a, .lab-tag { border: 1px solid var(--rule, currentColor); padding: 6px 12px; font-size: .875rem; text-decoration: none; }
+/* Quiet strip above the CV, so the page still reads as the page */
+.lab-bar { gap: 4px 20px; margin-bottom: 28px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); font-size: .875rem; }
+.lab-bar span { margin-right: auto; }
+.lab-bar a, .lab-bar button.lab-edit { padding: 4px 0; border: 0; color: var(--ink); font-size: inherit; font-weight: 600; text-decoration: none; }
+.lab-bar a:hover, .lab-bar button.lab-edit:hover { background: transparent; color: var(--green); text-decoration: underline; }
+.lab-dash nav a, .lab-tag { border: 1px solid var(--rule, currentColor); padding: 6px 12px; font-size: .875rem; text-decoration: none; }
 .lab-tag { padding: 0 8px; }
 .lab-dash > header { border-bottom: 1px solid var(--rule); padding-bottom: 14px; margin-bottom: 30px; font-size: .92rem; }
-.lab-edit, #lab-editor :is(.lab-cancel, .lab-add, .lab-remove) {
+.lab-edit, #lab-editor :is(.lab-cancel, .lab-add, .lab-remove, .lab-copy) {
     color: var(--green); border: 1px solid var(--rule); background: transparent;
     font-weight: 600; line-height: 1.4; font-size: .875rem; text-transform: none; letter-spacing: 0; padding: 6px 12px; border-radius: 0; cursor: pointer;
 }
 .lab-edit:hover, #lab-editor button:hover { background: var(--ink); color: var(--paper); }
+/* The theme's raised button is kept for the one main action in each popup */
+button.lab-edit, button.lab-edit:hover, #lab-editor button[type="button"], #lab-editor button[type="button"]:hover { box-shadow: none; }
+.lbx-main h2 button.lab-edit { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0 4px 8px; border: 0; }
+.lbx-main h2 button.lab-edit:hover { background: transparent; color: var(--ink); text-decoration: underline; }
+.lab-edit svg { width: 14px; height: 14px; }
+.lab-missing .lab-edit::before { content: "+ "; }
 .lab-tools { margin-top: 14px; gap: 8px; }
 .lab-box summary, .lab-missing summary { color: var(--green); font-weight: 600; cursor: pointer; }
 .lab-box, .lab-missing { border-top: 1px solid var(--rule); padding: 16px 0; margin-top: 24px; }
 .lab-note { padding: 10px 16px; border-left: 3px solid var(--green); }
 #lab-editor {
     width: min(640px, 94vw); max-height: 88dvh; padding: clamp(16px, 4vw, 32px) clamp(16px, 4vw, 32px) 0;
-    border: 0; border-top: 3px solid var(--green); color: var(--ink); background: var(--paper); box-sizing: border-box;
+    border: 0; border-top: 3px solid var(--green); color: var(--ink); box-sizing: border-box;
 }
+/* The theme's content background wins over this fallback */
+:where(#lab-editor) { background: var(--paper); }
+#lab-editor form { background: inherit; }
+/* A lone field already has the popup title as its label */
+#lab-editor .lab-fields > .lab-f:only-child > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #lab-editor::backdrop { background: rgba(15, 30, 21, .52); }
-#lab-editor footer { position: sticky; bottom: 0; padding: 16px 0; background: var(--paper); justify-content: flex-end; }
+#lab-editor footer { position: sticky; bottom: 0; padding: 16px 0 24px; background: inherit; justify-content: flex-end; }
+#lab-editor footer button[type] { padding: 10px 18px; font-size: .95rem; line-height: 1.4; text-transform: none; }
 #lab-editor .lab-import { margin: 0; padding: 0; border: 0; }
+#lab-editor .lab-import textarea { font: .82rem/1.5 monospace; }
 .lab-f { display: block; margin-bottom: 16px; }
 .lab-f small { display: block; font-weight: 400; }
 .lab-two, #lab-editor .lab-entry { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 8px 16px; }
