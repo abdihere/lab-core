@@ -7,3 +7,23 @@
 @media (min-width: 769px) {
     .lbx-profile > aside { position: sticky; top: 130px; align-self: start; }
 }
+
+/* Section rail: only where the page has room beside the content */
+.lbx-rail { display: none; }
+@media (min-width: 1500px) {
+    .lbx-rail { display: flex; flex-direction: column; position: fixed; top: 50%; transform: translateY(-50%);
+        right: max(40px, calc((100vw - 1100px) / 2 - 210px)); width: 180px; }
+    .lbx-rail a { padding: 5px 12px; border-left: 2px solid var(--global-palette6, #ccc); font-size: 0.82rem;
+        line-height: 1.35; text-decoration: none; color: var(--global-palette4, #2D3B31); }
+    .lbx-rail a:hover, .lbx-rail a.is-current { color: var(--global-palette1, #0B5A22); border-left-color: var(--global-palette1, #0B5A22); }
+    .lbx-rail a.is-current { font-weight: 700; }
+}
+.lbx-main h2 { scroll-margin-top: 140px; }
+
+/* Software as cards */
+.lbx-main section.lbx-s-software { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.lbx-s-software h2 { grid-column: 1 / -1; margin-bottom: 0; }
+.lbx-s-software .lbx-entry { margin: 0; padding: 14px 16px; border: 1px solid var(--global-palette3, #2D3B31); }
+.lbx-s-software .lbx-entry-meta { display: inline-block; margin-top: 4px; padding: 0 8px; font-size: 0.75rem;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--global-palette1, #0B5A22); border: 1px solid currentColor; }
+.single-members .lbx-s-software .lbx-entry p { margin-top: 8px; font-size: 0.9rem; line-height: 1.55; }

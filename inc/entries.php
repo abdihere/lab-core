@@ -3,9 +3,10 @@
 defined('ABSPATH') || exit;
 
 const LAB_ENTRY_SECTIONS = [
-    'education' => 'Education', 'research_experience' => 'Research experience', 'teaching' => 'Teaching',
-    'work' => 'Work experience', 'volunteer' => 'Volunteer experience', 'software' => 'Software', 'publications' => 'Publications', 'conferences' => 'Conferences',
-    'grants' => 'Grants', 'awards' => 'Awards', 'training' => 'Workshops and training', 'service' => 'Service',
+    'education' => 'Education', 'publications' => 'Publications', 'software' => 'Software',
+    'research_experience' => 'Research experience', 'teaching' => 'Teaching', 'work' => 'Work experience',
+    'volunteer' => 'Volunteer experience', 'conferences' => 'Conferences', 'grants' => 'Grants',
+    'awards' => 'Awards', 'training' => 'Workshops and training', 'service' => 'Service',
 ];
 const LAB_ENTRY_FIELDS = ['title' => 'Title', 'place' => 'Organization or venue', 'start' => 'Start (2024-09)',
     'end' => 'End (or Present)', 'url' => 'Link', 'details' => 'Details'];
@@ -56,7 +57,7 @@ function lab_details_html($text) {
 function lab_entries_html($id, $section, $title) {
     $list = lab_entries($id, $section);
     if (!$list) return '';
-    $html = '<section><h2>' . esc_html($title) . '</h2>';
+    $html = '<section class="lbx-s-' . esc_attr($section) . '"><h2>' . esc_html($title) . '</h2>';
     foreach ($list as $e) {
         $name = esc_html($e['title']);
         if ($e['url']) $name = '<a href="' . esc_url($e['url']) . '">' . $name . '</a>';
@@ -84,6 +85,11 @@ function lab_entry_row($section, $i, array $e = []) {
 
 function lab_entries_form($id) {
     $html = '<div id="lab-entries"><input type="hidden" name="lab_entries_sent" value="1">';
+    $error = 'lab_import_error_' . get_current_user_id();
+    if (get_transient($error)) {
+        delete_transient($error);
+        $html .= '<p role="alert"><strong>Nothing was imported: the text is not valid JSON.</strong></p>';
+    }
     foreach (LAB_ENTRY_SECTIONS as $section => $label) {
         $list = lab_entries($id, $section);
         $html .= '<details><summary>' . esc_html($label) . ' (' . count($list) . ')</summary><div class="lab-rows">';
@@ -91,7 +97,7 @@ function lab_entries_form($id) {
         $html .= '</div><template>' . lab_entry_row($section, '__i__') . '</template>'
             . '<button type="button" class="lab-add">Add entry</button></details>';
     }
-    return $html . "</div><script>
+    return $html . lab_import_field() . "</div><script>
 document.getElementById('lab-entries').addEventListener('click', function (e) {
     if (e.target.matches('.lab-add')) {
         var box = e.target.closest('details');
@@ -106,13 +112,67 @@ document.getElementById('lab-entries').addEventListener('click', function (e) {
 .lab-entry .lab-details { grid-column: 1 / -1; }
 .lab-entry button { justify-self: start; }
 #lab-entries details { margin: 12px 0; }
+.lab-import textarea { width: 100%; }
 </style>";
+}
+
+const LAB_AI_PROMPT = <<<'PROMPT'
+Turn the attached CV into JSON for my lab profile. Reply with only the JSON.
+Use only what the CV says. Do not invent or embellish anything.
+Leave out emails, phone numbers, addresses, birth dates and references.
+
+Text keys (strings, new lines allowed): bio, interests, skills, languages
+Link keys (full URLs): linkedin, github, orcid, researchgate, osf, website
+List keys: education, publications, software, research_experience, teaching, work, volunteer, conferences, grants, awards, training, service
+
+Every list item is an object with these string keys:
+title, place, start, end, url, details
+Dates are "YYYY" or "YYYY-MM". Use "Present" for ongoing. Use "" when unknown.
+In details, put each point on its own line.
+Unpaid roles go in volunteer, not work. Omit keys the CV has nothing for.
+PROMPT;
+
+function lab_import_field() {
+    return '<details class="lab-import"><summary>Fill this from your CV with AI</summary>'
+        . '<ol><li>Copy the prompt below.</li><li>Give it to an AI assistant with your CV. Remove private details from the CV first.</li>'
+        . '<li>Paste the JSON it returns into the import box, then save.</li><li>Check every entry, since AI can get details wrong.</li></ol>'
+        . '<textarea readonly rows="8" onclick="this.select()">' . esc_textarea(LAB_AI_PROMPT) . '</textarea>'
+        . '<p><label>Import box (replaces the sections it contains)<br>'
+        . '<textarea name="lab_entries_json" rows="6"></textarea></label></p></details>';
+}
+
+// Accepts plain JSON or JSON inside a ``` code block
+function lab_decode_json($raw) {
+    $raw = preg_replace('/^```(?:json)?\s*|\s*```$/', '', trim((string) $raw));
+    $json = json_decode($raw, true);
+    return is_array($json) ? $json : null;
+}
+
+// Runs after ACF has saved, so imported text is not overwritten by the form
+function lab_save_cv($id) {
+    $sections = (array) wp_unslash($_POST['lab_entries'] ?? []);
+    $raw = trim((string) wp_unslash($_POST['lab_entries_json'] ?? ''));
+    $json = $raw === '' ? [] : lab_decode_json($raw);
+    if ($json === null) {
+        set_transient('lab_import_error_' . get_current_user_id(), 1, 300);
+        $json = [];
+    }
+    $lists = array_filter(array_intersect_key($json, LAB_ENTRY_SECTIONS), 'is_array');
+    lab_save_entries($id, array_merge($sections, $lists));
+    // An imported section also clears its old text box, so it cannot reappear
+    foreach (array_keys($lists) as $k) update_post_meta($id, "member_$k", '');
+    foreach (['bio', 'interests', 'skills', 'languages', 'other'] as $k) {
+        if (isset($json[$k]) && is_string($json[$k])) update_post_meta($id, "member_$k", wp_slash(wp_kses_post($json[$k])));
+    }
+    foreach (['linkedin', 'github', 'orcid', 'researchgate', 'osf', 'website'] as $k) {
+        if (isset($json[$k]) && is_string($json[$k])) update_post_meta($id, "member_$k", esc_url_raw($json[$k]));
+    }
 }
 
 // Front-end save: ACF has already checked the form's nonce
 add_action('acf/save_post', function ($id) {
     if (is_admin() || empty($_POST['lab_entries_sent']) || (int) $id !== (int) lab_my_profile()) return;
-    lab_save_entries($id, (array) wp_unslash($_POST['lab_entries'] ?? []));
+    lab_save_cv($id);
 }, 15);
 
 add_action('add_meta_boxes_members', function () {
@@ -120,8 +180,7 @@ add_action('add_meta_boxes_members', function () {
     add_meta_box('lab_entries', 'CV entries', function ($post) {
         wp_nonce_field('lab_entries', 'lab_entries_nonce');
         echo lab_entries_form($post->ID);
-        echo '<p><label>Import from JSON (replaces the sections it contains)<br>'
-            . '<textarea name="lab_entries_json" rows="4" class="large-text code"></textarea></label></p>';
+        echo '<p><button type="submit" name="save" value="Update" class="button button-primary">Save and import</button></p>';
     }, 'members');
 });
 
@@ -129,18 +188,5 @@ add_action('save_post', function ($id) {
     if (get_post_type($id) !== 'members') return;
     if (!isset($_POST['lab_entries_nonce']) || !wp_verify_nonce($_POST['lab_entries_nonce'], 'lab_entries')
         || !current_user_can('manage_options') || wp_is_post_revision($id)) return;
-    $sections = (array) wp_unslash($_POST['lab_entries'] ?? []);
-    $json = json_decode(trim((string) wp_unslash($_POST['lab_entries_json'] ?? '')), true);
-    if (is_array($json)) {
-        $sections = array_merge($sections, array_intersect_key($json, LAB_ENTRY_SECTIONS));
-        // An imported section also clears its old text box, so it cannot reappear
-        foreach (array_keys(array_intersect_key($json, LAB_ENTRY_SECTIONS)) as $k) update_post_meta($id, "member_$k", '');
-        foreach (['bio', 'interests', 'skills', 'languages', 'other'] as $k) {
-            if (isset($json[$k])) update_post_meta($id, "member_$k", wp_slash(wp_kses_post($json[$k])));
-        }
-        foreach (['linkedin', 'github', 'orcid', 'researchgate', 'osf', 'website'] as $k) {
-            if (isset($json[$k])) update_post_meta($id, "member_$k", esc_url_raw($json[$k]));
-        }
-    }
-    lab_save_entries($id, $sections);
-}, 20); // after ACF, so imported text is not overwritten by the empty boxes
+    lab_save_cv($id);
+}, 20);

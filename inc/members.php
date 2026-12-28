@@ -276,11 +276,11 @@ add_filter( 'the_content', function ( $content ) {
 	$main .= lab_p_section( 'Supervisor', esc_html( lab_p_meta( $id, 'supervisor' ) ) );
 
 	$sections = array(
-		'interests' => 'Research interests', 'education' => 'Education', 'research_experience' => 'Research experience',
-		'teaching' => 'Teaching', 'work' => 'Work experience', 'volunteer' => 'Volunteer experience', 'software' => 'Software', 'publications' => 'Publications',
-		'conferences' => 'Conferences', 'grants' => 'Grants', 'awards' => 'Awards',
-		'training' => 'Workshops and training', 'skills' => 'Skills', 'languages' => 'Languages',
-		'service' => 'Service', 'other' => 'Additional information',
+		'interests' => 'Research interests', 'education' => 'Education', 'publications' => 'Publications',
+		'software' => 'Software', 'research_experience' => 'Research experience', 'teaching' => 'Teaching',
+		'work' => 'Work experience', 'volunteer' => 'Volunteer experience', 'conferences' => 'Conferences',
+		'grants' => 'Grants', 'awards' => 'Awards', 'training' => 'Workshops and training', 'skills' => 'Skills',
+		'languages' => 'Languages', 'service' => 'Service', 'other' => 'Additional information',
 	);
 	foreach ( $sections as $field => $title ) {
 		$main .= lab_entries_html( $id, $field, $title ) ?: lab_p_section( $title, lab_p_meta( $id, $field ) );
