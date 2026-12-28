@@ -25,7 +25,7 @@ add_action('wp_footer', function () {
         h.id = h.id || 'section-' + i;
         var a = document.createElement('a');
         a.href = '#' + h.id;
-        a.textContent = h.textContent;
+        a.textContent = h.firstChild.textContent;
         nav.appendChild(a);
         links.push(a);
     });

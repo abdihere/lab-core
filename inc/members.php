@@ -226,7 +226,7 @@ add_filter( 'the_content', function ( $content ) {
 		return $content;
 	}
 
-	return lab_profile_html( $id );
+	return lab_can_edit( $id ) ? lab_profile_editing( $id ) : lab_profile_html( $id );
 }, 20 );
 
 function lab_profile_html( $id, $editing = false ) {
@@ -292,6 +292,8 @@ function lab_profile_html( $id, $editing = false ) {
 		if ( 'bio' === $field && '' === $value && ! metadata_exists( 'post', $id, 'member_bio' ) ) {
 			$value = trim( (string) get_post_field( 'post_content', $id ) );
 		}
+		// "One per line" stays a list after editing in the plain text box
+		if ( 'interests' === $field && $value === strip_tags( $value ) && str_contains( $value, "\n" ) ) $value = lab_details_html( $value );
 		if ( 'skills' === $field ) $value = lab_bold_labels( $value );
 		if ( in_array( $field, [ 'thesis', 'supervisor' ], true ) ) $value = esc_html( $value );
 		$class = [ 'bio' => 'lbx-bio', 'lab_work' => 'lbx-work' ][$field] ?? '';

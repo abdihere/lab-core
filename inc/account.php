@@ -1,5 +1,5 @@
 <?php
-/* Lab: the My account page, with section editing. */
+/* Lab: editing on the member page, and the My account page. */
 defined('ABSPATH') || exit;
 
 // Profile text fields in the order the public page shows them. Entry sections come from entries.php.
@@ -35,11 +35,62 @@ function lab_edit_button($key, $label, $section = '') {
         . ($section ? ' aria-label="' . esc_attr("Edit $section") . '"' : '') . '>' . esc_html($label) . '</button>';
 }
 
+// Admins edit any profile; everyone else only the one linked to their account
+function lab_can_edit($id) {
+    return is_user_logged_in() && get_post_type($id) === 'members'
+        && (current_user_can('manage_options') || (int) get_post_field('post_author', $id) === get_current_user_id());
+}
+
+// The public page exists only for published profiles that are not hidden
+function lab_has_page($id) {
+    return get_post_status($id) === 'publish' && lab_p_meta($id, 'no_page') !== '1';
+}
+
+// The CV with its edit controls, used on the member page and as a fallback on My account
+function lab_profile_editing($id) {
+    wp_enqueue_script('lab-account', plugins_url('assets/account.js', __DIR__), [],
+        filemtime(dirname(__DIR__) . '/assets/account.js'), true);
+    $mine = (int) get_post_field('post_author', $id) === get_current_user_id() && $id === lab_my_profile();
+    $html = '<nav class="lab-bar" aria-label="Edit profile">'
+        . (current_user_can('manage_options') ? '<span>Editing as admin</span>' : '')
+        . lab_edit_button('import', 'Import CV');
+    if ($mine) {
+        $html .= '<a href="' . esc_url(add_query_arg('workshops', 1, lab_url('my-account'))) . '">My workshops</a>'
+            . '<a href="' . esc_url(wp_logout_url(home_url('/'))) . '">Sign out</a>';
+    }
+    $html .= '</nav>';
+    if (isset($_GET['saved'])) $html .= '<p class="lab-note" role="status">Changes saved.</p>';
+    if (isset($_GET['failed'])) $html .= '<p class="lab-note" role="alert">Could not save all changes. Check the fields, file sizes or import format.</p>';
+    return $html . lab_profile_html($id, true) . lab_editor($id);
+}
+
+add_action('template_redirect', function () {
+    if (is_singular('members') && lab_can_edit(get_queried_object_id())) {
+        do_action('litespeed_control_set_nocache', 'profile editing');
+        nocache_headers();
+        return;
+    }
+    // Members land on their own page instead of a separate dashboard
+    $id = is_page('my-account') && !isset($_GET['workshops']) ? lab_my_profile() : 0;
+    if ($id && lab_has_page($id)) {
+        $keep = array_intersect_key($_GET, ['saved' => 1, 'failed' => 1]);
+        wp_safe_redirect(add_query_arg(array_map(fn() => 1, $keep), get_permalink($id)));
+        exit;
+    }
+}, 20);
+
+// A profile shown on My account gets the public page's styles
+add_filter('body_class', function ($classes) {
+    if (is_page('my-account') && lab_my_profile()) $classes[] = 'single-members';
+    return $classes;
+});
+
 function lab_editor($id) {
     $meta = fn($key) => lab_p_meta($id, $key);
     $cv = wp_get_attachment_url((int) $meta('cv'));
     $html = '<dialog id="lab-editor" aria-labelledby="lab-title"><form method="post" enctype="multipart/form-data" action="' . esc_url(admin_url('admin-post.php')) . '">'
         . '<input type="hidden" name="action" value="lab_profile">'
+        . '<input type="hidden" name="profile" value="' . (int) $id . '">'
         . '<input type="hidden" name="section">' . wp_nonce_field('lab_profile_' . $id, '_wpnonce', true, false)
         . '<h2 id="lab-title"></h2><div class="lab-fields"></div>'
         . '<input type="hidden" name="lab_form_end" value="1">'
@@ -87,23 +138,15 @@ add_shortcode('lab_my_account', function () {
     $user = wp_get_current_user();
     $profile = lab_my_profile();
     $html = '<div class="lab-dash"><header><strong>' . esc_html($user->user_email) . '</strong><nav aria-label="Account">';
-    if ($profile) {
-        wp_enqueue_script('lab-account', plugins_url('assets/account.js', __DIR__), [],
-            filemtime(dirname(__DIR__) . '/assets/account.js'), true);
-        if (get_post_status($profile) === 'publish' && lab_p_meta($profile, 'no_page') !== '1') {
-            $html .= '<a href="' . esc_url(get_permalink($profile)) . '">View public CV</a>';
-        }
-        $html .= lab_edit_button('import', 'Import CV');
-    }
+    if ($profile && lab_has_page($profile)) $html .= '<a href="' . esc_url(get_permalink($profile)) . '">My profile</a>';
     if (lab_is_staff()) $html .= '<a href="' . esc_url(admin_url()) . '">Dashboard</a>';
     $html .= '<a href="' . esc_url(wp_logout_url(home_url('/'))) . '">Sign out</a></nav></header>';
-    if (isset($_GET['saved'])) $html .= '<p class="lab-note" role="status">Changes saved.</p>';
-    if (isset($_GET['failed'])) $html .= '<p class="lab-note" role="alert">Could not save all changes. Check the fields, file sizes or import format.</p>';
-    if ($profile) $html .= lab_profile_html($profile, true) . lab_editor($profile);
+    // Hidden or draft profiles have no public page, so they are edited here
+    if ($profile && !lab_has_page($profile)) $html .= lab_profile_editing($profile);
 
     $rows = $wpdb->get_results($wpdb->prepare('SELECT workshop_id, status FROM ' . lab_ws_table()
         . " WHERE user_id = %d AND status <> 'cancelled' ORDER BY created DESC", $user->ID));
-    $html .= '<details class="lab-box"' . ($profile ? '' : ' open') . '><summary>My workshops (' . count((array) $rows) . ')</summary>';
+    $html .= '<details class="lab-box"' . ($profile && !isset($_GET['workshops']) ? '' : ' open') . '><summary>My workshops (' . count((array) $rows) . ')</summary>';
     foreach ($rows as $row) {
         $html .= '<p><a href="' . esc_url(get_permalink($row->workshop_id)) . '">' . esc_html(get_the_title($row->workshop_id))
             . '</a> <span class="lab-tag">' . esc_html($row->status) . '</span></p>';
@@ -173,8 +216,8 @@ function lab_save_section($id, $section) {
 }
 
 add_action('admin_post_lab_profile', function () {
-    $id = lab_my_profile();
-    if (!$id) wp_die('No profile is linked to this account.');
+    $id = absint($_POST['profile'] ?? 0);
+    if (!lab_can_edit($id)) wp_die('You cannot edit this profile.', '', ['response' => 403]);
     check_admin_referer('lab_profile_' . $id);
     $section = sanitize_key($_POST['section'] ?? '');
     // The last field is missing if PHP truncated a large entry list.
@@ -184,6 +227,7 @@ add_action('admin_post_lab_profile', function () {
         do_action('litespeed_purge_post', $id);
         if ($section === 'profile') do_action('litespeed_purge_url', home_url('/members/'));
     }
-    wp_safe_redirect(add_query_arg($saved ? 'saved' : 'failed', 1, lab_url('my-account')));
+    $back = lab_has_page($id) ? get_permalink($id) : lab_url('my-account');
+    wp_safe_redirect(add_query_arg($saved ? 'saved' : 'failed', 1, $back));
     exit;
 });

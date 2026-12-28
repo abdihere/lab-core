@@ -17,7 +17,7 @@
         row.querySelector('input').focus();
     }
 
-    dialog.closest('.lab-dash').querySelectorAll('[data-edit]').forEach(button => {
+    document.querySelectorAll('[data-edit]').forEach(button => {
         button.addEventListener('click', () => {
             const section = button.dataset.edit;
             const template = document.getElementById('lab-' + section);

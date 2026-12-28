@@ -40,7 +40,8 @@ patterns, Customizer and plugin settings).
 - Turn on Settings > General > Anyone can register, default role Subscriber.
 
 ## Member editor
-- `inc/account.php` and `assets/account.js` let linked Lab Members edit one section at a time on My Account. The public CV uses the same layout without editing controls.
+- Signed-in members edit their own member page: an Edit button sits on each section. Admins can edit any member page.
+- `/my-account/` sends members to their page. It holds workshop registrations, and edits hidden or draft profiles.
 - Members cannot change their name or lab role.
 
 ## CV entries

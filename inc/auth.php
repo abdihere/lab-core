@@ -152,7 +152,8 @@ add_action('admin_post_nopriv_lab_sign_up', function () {
 
 /* ---------- My account ---------- */
 function lab_my_profile() {
-    if (!is_user_logged_in() || !in_array('lab_member', wp_get_current_user()->roles, true)) return 0;
+    // Admins author every unlinked profile, so authorship can't tell which one is theirs
+    if (!is_user_logged_in() || current_user_can('manage_options')) return 0;
     $ids = get_posts(['post_type' => 'members', 'author' => get_current_user_id(),
         'post_status' => ['publish', 'draft', 'private'], 'numberposts' => 1, 'fields' => 'ids']);
     return $ids ? $ids[0] : 0;
