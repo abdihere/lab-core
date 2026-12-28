@@ -40,6 +40,12 @@ function lab_members_clean_date( $value ) {
 	return strtolower( $value ) === 'present' ? 'Present' : $value;
 }
 
+// Empty, 2024, 2024-09 or Present
+const LAB_DATE_PATTERN = '\d{4}(-(0[1-9]|1[0-2]))?|[Pp]resent';
+function lab_valid_date( $value ) {
+	return $value === '' || preg_match( '/^(' . LAB_DATE_PATTERN . ')$/D', $value );
+}
+
 /* ---------- Redirect no_page profiles to 404 ---------- */
 add_action( 'template_redirect', function () {
 	if ( ! is_singular( 'members' ) ) {
@@ -58,8 +64,9 @@ add_action( 'template_redirect', function () {
 function lab_p_meta( $id, $field ) {
 	$value = get_post_meta( $id, 'member_' . $field, true );
 	// An explicitly cleared profile field must not reveal a legacy value.
-	$editable = isset( LAB_TEXT_FIELDS[$field] ) || isset( LAB_ENTRY_SECTIONS[$field] )
-		|| isset( LAB_LINK_FIELDS[$field] ) || in_array( $field, [ 'email', 'position', 'cv' ], true );
+	// lab_work is left out: wp-admin saves it empty beside older values that still show.
+	$editable = ( isset( LAB_TEXT_FIELDS[$field] ) && 'lab_work' !== $field ) || isset( LAB_ENTRY_SECTIONS[$field] )
+		|| isset( LAB_LINK_FIELDS[$field] ) || in_array( $field, [ 'supervisor', 'email', 'position', 'cv' ], true );
 	if ( $value === '' && ( ! $editable || ! metadata_exists( 'post', $id, 'member_' . $field ) ) ) {
 		$value = get_post_meta( $id, $field, true );
 	}
@@ -281,8 +288,8 @@ function lab_profile_html( $id, $editing = false ) {
 	$side .= '<div class="lbx-side-meta">' . $meta . '</div>';
 
 	$sections = [
-		'bio' => 'About', 'lab_work' => 'My role in the lab', 'thesis' => 'Thesis',
-		'supervisor' => 'Supervisor', 'interests' => 'Research interests',
+		'bio' => 'About', 'lab_work' => 'My role in the lab', 'thesis' => 'Thesis and supervisor',
+		'interests' => 'Research interests',
 	] + LAB_ENTRY_SECTIONS;
 	unset( $sections['service'] );
 	$sections += [ 'skills' => 'Skills', 'languages' => 'Languages', 'service' => 'Service', 'other' => 'Additional information' ];
@@ -295,13 +302,16 @@ function lab_profile_html( $id, $editing = false ) {
 		// "One per line" stays a list after editing in the plain text box
 		if ( 'interests' === $field && $value === strip_tags( $value ) && str_contains( $value, "\n" ) ) $value = lab_details_html( $value );
 		if ( 'skills' === $field ) $value = lab_bold_labels( $value );
-		if ( in_array( $field, [ 'thesis', 'supervisor' ], true ) ) $value = esc_html( $value );
+		if ( 'thesis' === $field ) {
+			$supervisor = lab_p_meta( $id, 'supervisor' );
+			$value      = esc_html( $value );
+			if ( $supervisor !== '' ) $value = trim( "$value\n\n<strong>Supervisor:</strong> " . esc_html( $supervisor ) );
+		}
 		$class = [ 'bio' => 'lbx-bio', 'lab_work' => 'lbx-work' ][$field] ?? '';
-		$editable = $editing && 'lab_work' !== $field;
-		$edit = $editable ? lab_edit_button( $field, 'Edit', $title ) : '';
+		$edit = $editing ? lab_edit_button( $field, 'Edit', $title ) : '';
 		$section = isset( LAB_ENTRY_SECTIONS[$field] ) ? lab_entries_html( $id, $field, $title, $edit ) : '';
 		$section = $section ?: lab_p_section( $title, $value, $class, $edit );
-		if ( $editable && ! $section ) $missing .= lab_edit_button( $field, $title );
+		if ( $editing && ! $section ) $missing .= lab_edit_button( $field, $title );
 		$main .= $section;
 	}
 	if ( $missing ) {

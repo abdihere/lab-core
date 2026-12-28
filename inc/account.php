@@ -5,11 +5,11 @@ defined('ABSPATH') || exit;
 // Profile text fields in the order the public page shows them. Entry sections come from entries.php.
 const LAB_TEXT_FIELDS = [
     'bio' => ['About', 'A short paragraph about you and your work.'],
+    'lab_work' => ['My role in the lab', 'What you do in the lab, or did when you were here.'],
+    'thesis' => ['Thesis and supervisor', ''], // the supervisor field shares this popup
     'interests' => ['Research interests', 'One per line.'],
-    'thesis' => ['Thesis', 'The title of your thesis.'],
-    'supervisor' => ['Supervisor', ''],
     'skills' => ['Skills', 'One group per line, for example: Programming: Python, R'],
-    'languages' => ['Languages', ''],
+    'languages' => ['Languages', 'One per line with your level, for example: English, fluent'],
     'other' => ['Additional information', 'Anything that does not fit elsewhere.'],
 ];
 const LAB_LINK_FIELDS = ['scholar' => 'Google Scholar', 'researchgate' => 'ResearchGate', 'orcid' => 'ORCID',
@@ -24,10 +24,15 @@ function lab_plain($html) {
 
 function lab_field($name, $label, $value, $help = '', $rows = 0, $type = 'text') {
     $attr = 'name="' . esc_attr("lab[$name]") . '"';
+    if ($type === 'url') $attr .= ' placeholder="https://"';
+    if ($type === 'month') { // a text input, since the browser's month picker can't take a year alone
+        $type = 'text';
+        $attr .= ' placeholder="YYYY-MM" pattern="' . LAB_DATE_PATTERN . '" title="A year or a year and month, for example 2024 or 2024-09"';
+    }
     return '<label class="lab-f"><span>' . esc_html($label) . '</span>'
         . ($help ? '<small>' . esc_html($help) . '</small>' : '')
         . ($rows ? "<textarea $attr rows=\"$rows\">" . esc_textarea($value) . '</textarea>'
-            : "<input type=\"$type\" $attr" . ($type === 'url' ? ' placeholder="https://"' : '') . " value=\"" . esc_attr($value) . '">') . '</label>';
+            : "<input type=\"$type\" $attr value=\"" . esc_attr($value) . '">') . '</label>';
 }
 
 function lab_edit_button($key, $label, $section = '') {
@@ -97,11 +102,13 @@ function lab_editor($id) {
         . '<input type="hidden" name="lab_form_end" value="1">'
         . '<footer><button type="button" class="lab-cancel">Cancel</button><button type="submit">Save changes</button></footer></form></dialog>';
 
-    $html .= '<template id="lab-profile" data-title="Edit profile"><p>Lab staff manage your name and role.</p>'
+    $html .= '<template id="lab-profile" data-title="Edit profile"><p>Lab staff manage your name and your group, such as PhD Student.</p>'
         . '<label class="lab-f"><span>Profile photo</span><small>JPG, PNG or WebP, up to 5 MB. A portrait works best.</small>'
         . '<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>'
         . (has_post_thumbnail($id) ? '<label><input type="checkbox" name="remove_photo" value="1"> Remove photo</label>' : '')
         . lab_field('position', 'Headline', $meta('position'), 'Your degree or title, for example: MSc. Cognitive Science')
+        . '<div class="lab-two">' . lab_field('start_date', 'Joined the lab', $meta('start_date'), 'For example: 2024-09 or 2024', 0, 'month')
+        . lab_field('end_date', 'Left the lab', $meta('end_date'), 'Leave empty if you are still here.', 0, 'month') . '</div>'
         . lab_field('email', 'Public email', $meta('email'), 'Shown on your page. Leave empty to hide. Your login email stays private.', 0, 'email')
         . '<label class="lab-f"><span>CV file</span><small>PDF, up to 5 MB. Anyone can download it.</small><input type="file" name="cv" accept="application/pdf"></label>'
         . ($cv ? '<p><a href="' . esc_url($cv) . '">Current CV</a> <label><input type="checkbox" name="remove_cv" value="1"> Remove</label></p>' : '')
@@ -113,9 +120,10 @@ function lab_editor($id) {
         if ($key === 'bio' && $value === '' && !metadata_exists('post', $id, 'member_bio')) {
             $value = get_post_field('post_content', $id);
         }
-        $rows = in_array($key, ['thesis', 'supervisor'], true) ? 0 : 6;
         $html .= '<template id="lab-' . $key . '" data-title="Edit ' . esc_attr($label) . '">'
-            . lab_field($key, $label, lab_plain($value), $help, $rows) . '</template>';
+            . ($key === 'thesis'
+                ? lab_field('thesis', 'Thesis title', lab_plain($value)) . lab_field('supervisor', 'Supervisor', lab_plain($meta('supervisor')))
+                : lab_field($key, $label, lab_plain($value), $help, 6)) . '</template>';
     }
     foreach (LAB_ENTRY_SECTIONS as $key => $label) {
         $entries = lab_entries($id, $key);
@@ -162,6 +170,13 @@ function lab_save_section($id, $section) {
     if (!is_array($fields)) return false;
     if ($section === 'profile' && isset($fields['email']) && $fields['email'] !== ''
         && (!is_string($fields['email']) || !is_email($fields['email']))) return false;
+    if ($section === 'profile') {
+        foreach (['start_date', 'end_date'] as $key) {
+            if (!isset($fields[$key])) continue;
+            $fields[$key] = is_string($fields[$key]) ? lab_members_clean_date($fields[$key]) : 'invalid';
+            if (!lab_valid_date($fields[$key])) return false;
+        }
+    }
     if (isset(LAB_ENTRY_SECTIONS[$section])) {
         $rows = wp_unslash($_POST['lab_entries'][$section] ?? []);
         if (!is_array($rows)) return false;
@@ -178,12 +193,15 @@ function lab_save_section($id, $section) {
         if ($section === 'links' && isset(LAB_LINK_FIELDS[$key])) $new = esc_url_raw($value);
         elseif ($section === 'profile' && $key === 'email') {
             $new = sanitize_email($value);
-        } elseif ($section === 'profile' && $key === 'position') $new = sanitize_text_field($value);
-        elseif ($key === $section && (isset(LAB_TEXT_FIELDS[$key]) || isset(LAB_ENTRY_SECTIONS[$key]))) {
+        } elseif ($section === 'profile' && in_array($key, ['position', 'start_date', 'end_date'], true)) $new = sanitize_text_field($value);
+        elseif (($key === $section && (isset(LAB_TEXT_FIELDS[$key]) || isset(LAB_ENTRY_SECTIONS[$key])))
+            || ($section === 'thesis' && $key === 'supervisor')) {
             $new = sanitize_textarea_field($value);
             if ($new === sanitize_textarea_field(lab_plain(lab_p_meta($id, $key)))) continue;
         } else continue;
         update_post_meta($id, "member_$key", wp_slash($new));
+        // An older copy under the bare name would show again once this is cleared
+        if (in_array($key, ['lab_work', 'start_date', 'end_date'], true)) delete_post_meta($id, $key);
     }
     if ($section !== 'profile') return true;
 

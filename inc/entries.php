@@ -9,7 +9,22 @@ const LAB_ENTRY_SECTIONS = [
     'awards' => 'Awards', 'training' => 'Workshops and training', 'service' => 'Service',
 ];
 const LAB_ENTRY_FIELDS = ['title' => 'Title', 'place' => 'Organization or venue', 'start' => 'Start (2024-09)',
-    'end' => 'End (or Present)', 'url' => 'Link', 'details' => 'Details'];
+    'end' => 'End (or Present)', 'url' => 'Link', 'details' => 'Details (one point per line)'];
+// What the shared fields are called in each section. An empty end label means the entry has one date.
+const LAB_ENTRY_LABELS = [
+    'education' => ['title' => 'Degree and field', 'place' => 'University'],
+    'publications' => ['place' => 'Authors and journal', 'start' => 'Date (2024-09)', 'end' => '', 'url' => 'DOI or link'],
+    'software' => ['title' => 'Name', 'place' => 'Status, for example: Released'],
+    'research_experience' => ['title' => 'Position', 'place' => 'Lab or university'],
+    'teaching' => ['title' => 'Course and your role', 'place' => 'University'],
+    'work' => ['title' => 'Position', 'place' => 'Employer'],
+    'volunteer' => ['title' => 'Role', 'place' => 'Organization'],
+    'conferences' => ['title' => 'Presentation title', 'place' => 'Conference and city', 'start' => 'Date (2024-09)', 'end' => ''],
+    'grants' => ['title' => 'Grant', 'place' => 'Funder'],
+    'awards' => ['title' => 'Award', 'place' => 'Given by', 'start' => 'Date (2024-09)', 'end' => ''],
+    'training' => ['place' => 'Organizer'],
+    'service' => ['title' => 'Role', 'place' => 'Society, journal or committee'],
+];
 
 function lab_entries($id, $section) {
     $list = get_post_meta($id, "member_entries_$section", true);
@@ -77,6 +92,11 @@ function lab_entry_row($section, $i, array $e = []) {
     foreach (LAB_ENTRY_FIELDS as $k => $label) {
         $name = esc_attr("lab_entries[$section][$i][$k]");
         $value = $e[$k] ?? '';
+        $label = LAB_ENTRY_LABELS[$section][$k] ?? $label;
+        if ($label === '') {
+            if ($value === '') continue;
+            $label = LAB_ENTRY_FIELDS[$k]; // keep an end date that is already there
+        }
         $html .= '<label class="lab-' . $k . '">' . esc_html($label) . ($k === 'details'
             ? "<textarea name=\"$name\" rows=\"2\">" . esc_textarea($value) . '</textarea>'
             : "<input type=\"text\" name=\"$name\" value=\"" . esc_attr($value) . '">') . '</label>';
@@ -121,8 +141,8 @@ Turn the attached CV into JSON for my lab profile. Reply with only the JSON.
 Use only what the CV says. Do not invent or embellish anything.
 Leave out emails, phone numbers, addresses, birth dates and references.
 
-Text keys (strings, new lines allowed): bio, interests, skills, languages
-Link keys (full URLs): linkedin, github, orcid, researchgate, osf, website
+Text keys (strings, new lines allowed): bio, thesis, supervisor, interests, skills, languages, other
+Link keys (full URLs): scholar, linkedin, github, orcid, researchgate, osf, website
 List keys: education, publications, software, research_experience, teaching, work, volunteer, conferences, grants, awards, training, service
 
 Every list item is an object with these string keys:
@@ -158,8 +178,8 @@ function lab_save_cv($id, $import_only = false) {
         set_transient('lab_import_error_' . get_current_user_id(), 1, 300);
         $json = [];
     }
-    $text_keys = ['bio', 'interests', 'skills', 'languages', 'other'];
-    $link_keys = ['linkedin', 'github', 'orcid', 'researchgate', 'osf', 'website'];
+    $text_keys = ['bio', 'thesis', 'supervisor', 'interests', 'skills', 'languages', 'other'];
+    $link_keys = array_keys(LAB_LINK_FIELDS);
     $lists = array_intersect_key($json, LAB_ENTRY_SECTIONS);
     if ($import_only) {
         $fields = array_intersect_key($json, array_flip(array_merge($text_keys, $link_keys)));

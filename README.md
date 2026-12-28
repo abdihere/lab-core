@@ -42,7 +42,7 @@ patterns, Customizer and plugin settings).
 ## Member editor
 - Signed-in members edit their own member page: an Edit button sits on each section. Admins can edit any member page.
 - `/my-account/` sends members to their page. It holds workshop registrations, and edits hidden or draft profiles.
-- Members cannot change their name or lab role.
+- Members can edit their role in the lab and the dates they joined and left. Only admins change names, the member group (PI, PhD Student and so on) and alumni status.
 
 ## CV entries
 - Stored in post meta `member_entries_<section>`.

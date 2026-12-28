@@ -41,8 +41,8 @@ function lab_members_overview() {
                             <td><strong><a href="<?php echo esc_url(get_edit_post_link($id)); ?>"><?php echo esc_html(lab_p_display_name($id)); ?></a></strong>
                                 <br><a href="<?php echo esc_url(get_permalink($id)); ?>" target="_blank">View</a></td>
                             <td><?php echo esc_html($position); ?></td>
-                            <td><input type="text" data-field="start_date" value="<?php echo esc_attr(lab_p_meta($id, 'start_date')); ?>" placeholder="YYYY-MM" pattern="\d{4}(-(0[1-9]|1[0-2]))?|Present" style="width:8em"></td>
-                            <td><input type="text" data-field="end_date" value="<?php echo esc_attr(lab_p_meta($id, 'end_date')); ?>" placeholder="YYYY-MM" pattern="\d{4}(-(0[1-9]|1[0-2]))?|Present" style="width:8em"></td>
+                            <td><input type="text" data-field="start_date" value="<?php echo esc_attr(lab_p_meta($id, 'start_date')); ?>" placeholder="YYYY-MM" pattern="<?php echo esc_attr(LAB_DATE_PATTERN); ?>" style="width:8em"></td>
+                            <td><input type="text" data-field="end_date" value="<?php echo esc_attr(lab_p_meta($id, 'end_date')); ?>" placeholder="YYYY-MM" pattern="<?php echo esc_attr(LAB_DATE_PATTERN); ?>" style="width:8em"></td>
                             <td><select data-field="role">
                                 <?php foreach ($roles as $slug => $label) : ?>
                                     <option value="<?php echo esc_attr($slug); ?>" <?php selected($role, $slug); ?>><?php echo esc_html($label); ?></option>
@@ -106,7 +106,7 @@ add_action('wp_ajax_lab_quick', function () {
         case 'start_date':
         case 'end_date':
             $date = lab_members_clean_date(wp_unslash($_POST['value'] ?? ''));
-            if (!preg_match('/^(\d{4}(-(0[1-9]|1[0-2]))?|Present)?$/', $date)) wp_send_json_error(null, 400);
+            if (!lab_valid_date($date)) wp_send_json_error(null, 400);
             update_post_meta($id, 'member_' . sanitize_key($_POST['field']), $date);
             break;
         default: wp_send_json_error(null, 400);

@@ -27,7 +27,7 @@ add_action('add_meta_boxes_members', function () {
 add_action('acf/init', function () {
     $fields = [];
     foreach (['honorific' => ['Honorific', 'text'], 'start_date' => ['Start (YYYY-MM)', 'text'],
-        'end_date' => ['End (YYYY-MM)', 'text'], 'lab_work' => ['Role in the lab', 'text'],
+        'end_date' => ['End (YYYY-MM)', 'text'], 'lab_work' => ['Role in the lab', 'textarea'],
         'no_page' => ['Hide profile page', 'true_false']] as $key => [$label, $type]) {
         $fields[] = ['key' => "field_lab_$key", 'name' => "member_$key",
             'label' => $label, 'type' => $type];
