@@ -65,9 +65,19 @@ function lab_profile_editing($id) {
             . '<a href="' . esc_url(wp_logout_url(home_url('/'))) . '">Sign out</a>';
     }
     $html .= '</nav>';
+    $admin = current_user_can('manage_options');
+    $copy = lab_pending($id);
+    if ($copy) {
+        $html .= '<p class="lab-note" role="status">' . ($admin
+            ? 'This member has changes waiting. <a href="' . esc_url(admin_url('edit.php?post_type=members&page=lab-changes')) . '">Review them</a>'
+            : 'Your changes are waiting for approval. Until then, visitors see the previous version.') . '</p>';
+    } elseif (!$admin && get_post_meta($id, 'lab_declined', true)) {
+        $html .= '<p class="lab-note" role="status">Your last changes were not accepted. Contact the lab if you have questions.</p>';
+    }
     if (isset($_GET['saved'])) $html .= '<p class="lab-note" role="status">Changes saved.</p>';
     if (isset($_GET['failed'])) $html .= '<p class="lab-note" role="alert">Could not save all changes. Check the fields, file sizes or import format.</p>';
-    return $html . lab_profile_html($id, true) . lab_editor($id);
+    $source = $copy && !$admin ? $copy : $id;
+    return $html . lab_profile_html($source, true) . lab_editor($source, $id);
 }
 
 add_action('template_redirect', function () {
@@ -91,13 +101,14 @@ add_filter('body_class', function ($classes) {
     return $classes;
 });
 
-function lab_editor($id) {
+// Reads from $id, which can be a copy waiting for approval; the form always names the real profile
+function lab_editor($id, $profile) {
     $meta = fn($key) => lab_p_meta($id, $key);
     $cv = wp_get_attachment_url((int) $meta('cv'));
     $html = '<dialog id="lab-editor" class="content-bg" aria-labelledby="lab-title"><form method="post" enctype="multipart/form-data" action="' . esc_url(admin_url('admin-post.php')) . '">'
         . '<input type="hidden" name="action" value="lab_profile">'
-        . '<input type="hidden" name="profile" value="' . (int) $id . '">'
-        . '<input type="hidden" name="section">' . wp_nonce_field('lab_profile_' . $id, '_wpnonce', true, false)
+        . '<input type="hidden" name="profile" value="' . (int) $profile . '">'
+        . '<input type="hidden" name="section">' . wp_nonce_field('lab_profile_' . $profile, '_wpnonce', true, false)
         . '<h2 id="lab-title"></h2><div class="lab-fields"></div>'
         . '<input type="hidden" name="lab_form_end" value="1">'
         . '<footer><button type="button" class="lab-cancel">Cancel</button><button type="submit">Save changes</button></footer></form></dialog>';
@@ -240,8 +251,14 @@ add_action('admin_post_lab_profile', function () {
     check_admin_referer('lab_profile_' . $id);
     $section = sanitize_key($_POST['section'] ?? '');
     // The last field is missing if PHP truncated a large entry list.
-    $saved = !empty($_POST['lab_form_end']) && lab_save_section($id, $section);
-    if ($saved || ($section === 'profile' && !empty($_POST['lab_form_end']))) {
+    $target = empty($_POST['lab_form_end']) ? 0 : lab_edit_target($id);
+    $saved = $target && lab_save_section($target, $section);
+    if ($target && $target !== $id) {
+        if (lab_changed_keys($target)) {
+            wp_update_post(['ID' => $target]);
+            delete_post_meta($id, 'lab_declined');
+        } else wp_delete_post($target, true); // nothing differs, so nothing to approve
+    } elseif ($saved || ($section === 'profile' && !empty($_POST['lab_form_end']))) {
         wp_update_post(['ID' => $id]);
         do_action('litespeed_purge_post', $id);
         if ($section === 'profile') do_action('litespeed_purge_url', home_url('/members/'));
