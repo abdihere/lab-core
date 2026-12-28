@@ -39,6 +39,10 @@ patterns, Customizer and plugin settings).
 - Only admins and editors can open wp-admin.
 - Turn on Settings > General > Anyone can register, default role Subscriber.
 
+## Member editor
+- `inc/account.php` and `assets/account.js` let linked Lab Members edit one section at a time on My Account. The public CV uses the same layout without editing controls.
+- Members cannot change their name or lab role.
+
 ## CV entries
 - Stored in post meta `member_entries_<section>`.
 - A section with entries replaces its old text box on the public page.

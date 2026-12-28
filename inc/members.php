@@ -57,7 +57,10 @@ add_action( 'template_redirect', function () {
 /* ---------- Helpers ---------- */
 function lab_p_meta( $id, $field ) {
 	$value = get_post_meta( $id, 'member_' . $field, true );
-	if ( $value === '' ) {
+	// An explicitly cleared profile field must not reveal a legacy value.
+	$editable = isset( LAB_TEXT_FIELDS[$field] ) || isset( LAB_ENTRY_SECTIONS[$field] )
+		|| isset( LAB_LINK_FIELDS[$field] ) || in_array( $field, [ 'email', 'position', 'cv' ], true );
+	if ( $value === '' && ( ! $editable || ! metadata_exists( 'post', $id, 'member_' . $field ) ) ) {
 		$value = get_post_meta( $id, $field, true );
 	}
 	return is_scalar( $value ) ? trim( (string) $value ) : '';
@@ -104,11 +107,11 @@ function lab_bold_labels( $text ) {
 	return preg_replace( '/(^|>)([^:<>\r\n]{2,40}):(?=\s)/m', '$1<strong>$2:</strong>', $text );
 }
 
-function lab_p_section( $title, $value, $class = '' ) {
+function lab_p_section( $title, $value, $class = '', $edit = '' ) {
 	if ( $value === '' ) {
 		return '';
 	}
-	$heading = $title === '' ? '' : '<h2>' . esc_html( $title ) . '</h2>';
+	$heading = $title === '' ? '' : '<h2>' . esc_html( $title ) . $edit . '</h2>';
 	return '<section class="' . esc_attr( $class ) . '">' . $heading . wp_kses_post( wpautop( $value ) ) . '</section>';
 }
 
@@ -223,6 +226,10 @@ add_filter( 'the_content', function ( $content ) {
 		return $content;
 	}
 
+	return lab_profile_html( $id );
+}, 20 );
+
+function lab_profile_html( $id, $editing = false ) {
 	$side = lab_p_photo( $id );
 	$meta = '<h1 class="lbx-name lbx-no-break">' . esc_html( lab_p_display_name( $id ) ) . '</h1>';
 
@@ -253,8 +260,7 @@ add_filter( 'the_content', function ( $content ) {
 	}
 
 	$links  = '';
-	$labels = array( 'scholar' => 'Google Scholar', 'researchgate' => 'ResearchGate', 'orcid' => 'ORCID', 'osf' => 'OSF', 'github' => 'GitHub', 'linkedin' => 'LinkedIn', 'website' => 'Website' );
-	foreach ( $labels as $field => $label ) {
+	foreach ( LAB_LINK_FIELDS as $field => $label ) {
 		$url = lab_p_meta( $id, $field );
 		if ( $url !== '' ) {
 			$links .= '<a class="lbx-link-btn" href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html( $label ) . '</a>';
@@ -268,33 +274,42 @@ add_filter( 'the_content', function ( $content ) {
 		$meta .= '<div class="lbx-links">' . $links . '</div>';
 	}
 
+	if ( $editing ) {
+		$meta .= '<div class="lab-tools">' . lab_edit_button( 'profile', 'Edit profile' )
+			. lab_edit_button( 'links', 'Edit links' ) . '</div>';
+	}
 	$side .= '<div class="lbx-side-meta">' . $meta . '</div>';
 
-	$bio = lab_p_meta( $id, 'bio' );
-	if ( $bio === '' ) {
-		$bio = trim( (string) get_post_field( 'post_content', $id ) );
-	}
-	$main  = lab_p_section( 'About', $bio, 'lbx-bio' );
-	$main .= lab_p_section( 'My role in the lab', lab_p_meta( $id, 'lab_work' ), 'lbx-work' );
-
-	$main .= lab_p_section( 'Thesis', esc_html( lab_p_meta( $id, 'thesis' ) ) );
-	$main .= lab_p_section( 'Supervisor', esc_html( lab_p_meta( $id, 'supervisor' ) ) );
-
-	$sections = array(
-		'interests' => 'Research interests', 'education' => 'Education', 'publications' => 'Publications',
-		'software' => 'Software', 'research_experience' => 'Research experience', 'teaching' => 'Teaching',
-		'work' => 'Work experience', 'volunteer' => 'Volunteer experience', 'conferences' => 'Conferences',
-		'grants' => 'Grants', 'awards' => 'Awards', 'training' => 'Workshops and training', 'skills' => 'Skills',
-		'languages' => 'Languages', 'service' => 'Service', 'other' => 'Additional information',
-	);
+	$sections = [
+		'bio' => 'About', 'lab_work' => 'My role in the lab', 'thesis' => 'Thesis',
+		'supervisor' => 'Supervisor', 'interests' => 'Research interests',
+	] + LAB_ENTRY_SECTIONS;
+	unset( $sections['service'] );
+	$sections += [ 'skills' => 'Skills', 'languages' => 'Languages', 'service' => 'Service', 'other' => 'Additional information' ];
+	$main = $missing = '';
 	foreach ( $sections as $field => $title ) {
-		$main .= lab_entries_html( $id, $field, $title ) ?: lab_p_section( $title, 'skills' === $field ? lab_bold_labels( lab_p_meta( $id, $field ) ) : lab_p_meta( $id, $field ) );
+		$value = lab_p_meta( $id, $field );
+		if ( 'bio' === $field && '' === $value && ! metadata_exists( 'post', $id, 'member_bio' ) ) {
+			$value = trim( (string) get_post_field( 'post_content', $id ) );
+		}
+		if ( 'skills' === $field ) $value = lab_bold_labels( $value );
+		if ( in_array( $field, [ 'thesis', 'supervisor' ], true ) ) $value = esc_html( $value );
+		$class = [ 'bio' => 'lbx-bio', 'lab_work' => 'lbx-work' ][$field] ?? '';
+		$editable = $editing && 'lab_work' !== $field;
+		$edit = $editable ? lab_edit_button( $field, 'Edit', $title ) : '';
+		$section = isset( LAB_ENTRY_SECTIONS[$field] ) ? lab_entries_html( $id, $field, $title, $edit ) : '';
+		$section = $section ?: lab_p_section( $title, $value, $class, $edit );
+		if ( $editable && ! $section ) $missing .= lab_edit_button( $field, $title );
+		$main .= $section;
+	}
+	if ( $missing ) {
+		$main .= '<details class="lab-missing"><summary>Add a section</summary><div class="lab-tools">' . $missing . '</div></details>';
 	}
 
 	$main .= '<p class="lbx-updated">Last updated: ' . esc_html( get_the_modified_date( 'j F Y', $id ) ) . '</p>';
 
 	return '<div class="lbx-profile"><aside>' . $side . '</aside><div class="lbx-main">' . $main . '</div></div>';
-}, 20 );
+}
 
 /* ---------- Shortcode: [lab_members] ---------- */
 add_shortcode( 'lab_members', function () {

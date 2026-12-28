@@ -1,0 +1,189 @@
+<?php
+/* Lab: the My account page, with section editing. */
+defined('ABSPATH') || exit;
+
+// Profile text fields in the order the public page shows them. Entry sections come from entries.php.
+const LAB_TEXT_FIELDS = [
+    'bio' => ['About', 'A short paragraph about you and your work.'],
+    'interests' => ['Research interests', 'One per line.'],
+    'thesis' => ['Thesis', 'The title of your thesis.'],
+    'supervisor' => ['Supervisor', ''],
+    'skills' => ['Skills', 'One group per line, for example: Programming: Python, R'],
+    'languages' => ['Languages', ''],
+    'other' => ['Additional information', 'Anything that does not fit elsewhere.'],
+];
+const LAB_LINK_FIELDS = ['scholar' => 'Google Scholar', 'researchgate' => 'ResearchGate', 'orcid' => 'ORCID',
+    'osf' => 'OSF', 'github' => 'GitHub', 'linkedin' => 'LinkedIn', 'website' => 'Website'];
+
+// Old rich text as plain lines, so the form never shows HTML tags
+function lab_plain($html) {
+    $text = preg_replace('~<br\s*/?>|</(p|li|h\d|div)>~i', "\n", (string) $html);
+    $text = html_entity_decode(strip_tags($text), ENT_QUOTES, 'UTF-8');
+    return trim(preg_replace('/[ \t\r]*\n\s*/', "\n", $text));
+}
+
+function lab_field($name, $label, $value, $help = '', $rows = 0, $type = 'text') {
+    $attr = 'name="' . esc_attr("lab[$name]") . '"';
+    return '<label class="lab-f"><span>' . esc_html($label) . '</span>'
+        . ($help ? '<small>' . esc_html($help) . '</small>' : '')
+        . ($rows ? "<textarea $attr rows=\"$rows\">" . esc_textarea($value) . '</textarea>'
+            : "<input type=\"$type\" $attr value=\"" . esc_attr($value) . '">') . '</label>';
+}
+
+function lab_edit_button($key, $label, $section = '') {
+    return '<button type="button" class="lab-edit" data-edit="' . esc_attr($key) . '" aria-haspopup="dialog"'
+        . ($section ? ' aria-label="' . esc_attr("Edit $section") . '"' : '') . '>' . esc_html($label) . '</button>';
+}
+
+function lab_editor($id) {
+    $meta = fn($key) => lab_p_meta($id, $key);
+    $cv = wp_get_attachment_url((int) $meta('cv'));
+    $html = '<dialog id="lab-editor" aria-labelledby="lab-title"><form method="post" enctype="multipart/form-data" action="' . esc_url(admin_url('admin-post.php')) . '">'
+        . '<input type="hidden" name="action" value="lab_profile">'
+        . '<input type="hidden" name="section">' . wp_nonce_field('lab_profile_' . $id, '_wpnonce', true, false)
+        . '<h2 id="lab-title"></h2><div class="lab-fields"></div>'
+        . '<input type="hidden" name="lab_form_end" value="1">'
+        . '<footer><button type="button" class="lab-cancel">Cancel</button><button type="submit">Save changes</button></footer></form></dialog>';
+
+    $html .= '<template id="lab-profile" data-title="Edit profile"><p>Lab staff manage your name and role.</p>'
+        . '<label class="lab-f"><span>Profile photo</span><small>JPG, PNG or WebP, up to 5 MB. A portrait works best.</small>'
+        . '<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>'
+        . (has_post_thumbnail($id) ? '<label><input type="checkbox" name="remove_photo" value="1"> Remove photo</label>' : '')
+        . lab_field('position', 'Headline', $meta('position'), 'Your degree or title, for example: MSc. Cognitive Science')
+        . lab_field('email', 'Public email', $meta('email'), 'Shown on your page. Leave empty to hide. Your login email stays private.', 0, 'email')
+        . '<label class="lab-f"><span>CV file</span><small>PDF, up to 5 MB. Anyone can download it.</small><input type="file" name="cv" accept="application/pdf"></label>'
+        . ($cv ? '<p><a href="' . esc_url($cv) . '">Current CV</a> <label><input type="checkbox" name="remove_cv" value="1"> Remove</label></p>' : '')
+        . '</template><template id="lab-links" data-title="Edit links"><div class="lab-two">';
+    foreach (LAB_LINK_FIELDS as $k => $label) $html .= lab_field($k, $label, $meta($k), '', 0, 'url');
+    $html .= '</div></template>';
+    foreach (LAB_TEXT_FIELDS as $key => [$label, $help]) {
+        $value = $meta($key);
+        if ($key === 'bio' && $value === '' && !metadata_exists('post', $id, 'member_bio')) {
+            $value = get_post_field('post_content', $id);
+        }
+        $rows = in_array($key, ['thesis', 'supervisor'], true) ? 0 : 6;
+        $html .= '<template id="lab-' . $key . '" data-title="Edit ' . esc_attr($label) . '">'
+            . lab_field($key, $label, lab_plain($value), $help, $rows) . '</template>';
+    }
+    foreach (LAB_ENTRY_SECTIONS as $key => $label) {
+        $entries = lab_entries($id, $key);
+        $html .= '<template id="lab-' . $key . '" data-title="Edit ' . esc_attr($label) . '">';
+        if (!$entries && $meta($key) !== '') {
+            $html .= lab_field($key, 'Previous text', lab_plain($meta($key)), 'Adding entries replaces this text.', 4);
+        }
+        $html .= '<div class="lab-rows">';
+        foreach ($entries as $i => $entry) $html .= lab_entry_row($key, $i, $entry);
+        $html .= '</div><template>' . lab_entry_row($key, '__i__') . '</template>'
+            . '<button type="button" class="lab-add">Add entry</button></template>';
+    }
+    return $html . '<template id="lab-import" data-title="Import CV">' . lab_import_field() . '</template>';
+}
+
+add_shortcode('lab_my_account', function () {
+    if (!is_user_logged_in()) {
+        return '<p><a href="' . esc_url(lab_url('sign-in')) . '">Sign in</a> to see your account.</p>';
+    }
+    global $wpdb;
+    $user = wp_get_current_user();
+    $profile = lab_my_profile();
+    $html = '<div class="lab-dash"><header><strong>' . esc_html($user->user_email) . '</strong><nav aria-label="Account">';
+    if ($profile) {
+        wp_enqueue_script('lab-account', plugins_url('assets/account.js', __DIR__), [],
+            filemtime(dirname(__DIR__) . '/assets/account.js'), true);
+        if (get_post_status($profile) === 'publish' && lab_p_meta($profile, 'no_page') !== '1') {
+            $html .= '<a href="' . esc_url(get_permalink($profile)) . '">View public CV</a>';
+        }
+        $html .= lab_edit_button('import', 'Import CV');
+    }
+    if (lab_is_staff()) $html .= '<a href="' . esc_url(admin_url()) . '">Dashboard</a>';
+    $html .= '<a href="' . esc_url(wp_logout_url(home_url('/'))) . '">Sign out</a></nav></header>';
+    if (isset($_GET['saved'])) $html .= '<p class="lab-note" role="status">Changes saved.</p>';
+    if (isset($_GET['failed'])) $html .= '<p class="lab-note" role="alert">Could not save all changes. Check the fields, file sizes or import format.</p>';
+    if ($profile) $html .= lab_profile_html($profile, true) . lab_editor($profile);
+
+    $rows = $wpdb->get_results($wpdb->prepare('SELECT workshop_id, status FROM ' . lab_ws_table()
+        . " WHERE user_id = %d AND status <> 'cancelled' ORDER BY created DESC", $user->ID));
+    $html .= '<details class="lab-box"' . ($profile ? '' : ' open') . '><summary>My workshops (' . count((array) $rows) . ')</summary>';
+    foreach ($rows as $row) {
+        $html .= '<p><a href="' . esc_url(get_permalink($row->workshop_id)) . '">' . esc_html(get_the_title($row->workshop_id))
+            . '</a> <span class="lab-tag">' . esc_html($row->status) . '</span></p>';
+    }
+    if (!$rows) $html .= '<p>You have no registrations yet. <a href="' . esc_url(home_url('/workshops/')) . '">Browse workshops</a></p>';
+    return $html . '</details></div>';
+});
+
+function lab_save_section($id, $section) {
+    if ($section === 'import') return lab_save_cv($id, true);
+    $fields = wp_unslash($_POST['lab'] ?? []);
+    if (!is_array($fields)) return false;
+    if ($section === 'profile' && isset($fields['email']) && $fields['email'] !== ''
+        && (!is_string($fields['email']) || !is_email($fields['email']))) return false;
+    if (isset(LAB_ENTRY_SECTIONS[$section])) {
+        $rows = wp_unslash($_POST['lab_entries'][$section] ?? []);
+        if (!is_array($rows)) return false;
+        $list = lab_clean_entries($rows);
+        if (count($rows) !== count($list)) return false;
+        update_post_meta($id, "member_entries_$section", wp_slash($list));
+        if ($list) update_post_meta($id, "member_$section", '');
+        if ($list || !isset($fields[$section])) return true;
+    } elseif ($section !== 'profile' && $section !== 'links' && !isset(LAB_TEXT_FIELDS[$section])) {
+        return false;
+    }
+    foreach ($fields as $key => $value) {
+        if (!is_string($value)) continue;
+        if ($section === 'links' && isset(LAB_LINK_FIELDS[$key])) $new = esc_url_raw($value);
+        elseif ($section === 'profile' && $key === 'email') {
+            $new = sanitize_email($value);
+        } elseif ($section === 'profile' && $key === 'position') $new = sanitize_text_field($value);
+        elseif ($key === $section && (isset(LAB_TEXT_FIELDS[$key]) || isset(LAB_ENTRY_SECTIONS[$key]))) {
+            $new = sanitize_textarea_field($value);
+            if ($new === sanitize_textarea_field(lab_plain(lab_p_meta($id, $key)))) continue;
+        } else continue;
+        update_post_meta($id, "member_$key", wp_slash($new));
+    }
+    if ($section !== 'profile') return true;
+
+    require_once ABSPATH . 'wp-admin/includes/file.php';
+    require_once ABSPATH . 'wp-admin/includes/media.php';
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+    $failed = false;
+
+    $uploads = ['photo' => ['jpg|jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'],
+        'cv' => ['pdf' => 'application/pdf']];
+    foreach ($uploads as $field => $mimes) {
+        if (isset($_FILES[$field]['error']) && !in_array($_FILES[$field]['error'], [UPLOAD_ERR_OK, UPLOAD_ERR_NO_FILE], true)) {
+            $failed = true;
+            continue;
+        }
+        if (empty($_FILES[$field]['name'])) {
+            if (!empty($_POST["remove_$field"])) {
+                if ($field === 'photo') delete_post_thumbnail($id);
+                else update_post_meta($id, 'member_cv', '');
+            }
+            continue;
+        }
+        $file = $_FILES[$field]['size'] > 5 * MB_IN_BYTES ? null
+            : media_handle_upload($field, $id, [], ['test_form' => false, 'mimes' => $mimes]);
+        if (!$file || is_wp_error($file)) $failed = true;
+        elseif ($field === 'photo') set_post_thumbnail($id, $file);
+        else update_post_meta($id, 'member_cv', $file);
+    }
+
+    return !$failed;
+}
+
+add_action('admin_post_lab_profile', function () {
+    $id = lab_my_profile();
+    if (!$id) wp_die('No profile is linked to this account.');
+    check_admin_referer('lab_profile_' . $id);
+    $section = sanitize_key($_POST['section'] ?? '');
+    // The last field is missing if PHP truncated a large entry list.
+    $saved = !empty($_POST['lab_form_end']) && lab_save_section($id, $section);
+    if ($saved || ($section === 'profile' && !empty($_POST['lab_form_end']))) {
+        wp_update_post(['ID' => $id]);
+        do_action('litespeed_purge_post', $id);
+        if ($section === 'profile') do_action('litespeed_purge_url', home_url('/members/'));
+    }
+    wp_safe_redirect(add_query_arg($saved ? 'saved' : 'failed', 1, lab_url('my-account')));
+    exit;
+});

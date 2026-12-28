@@ -32,6 +32,7 @@ function lab_clean_entries($raw) {
         if (!is_array($row)) continue;
         $e = [];
         foreach (LAB_ENTRY_FIELDS as $k => $label) {
+            if (isset($row[$k]) && !is_scalar($row[$k])) continue 2;
             $v = (string) ($row[$k] ?? '');
             $e[$k] = $k === 'url' ? esc_url_raw($v)
                 : ($k === 'details' ? sanitize_textarea_field($v) : sanitize_text_field($v));
@@ -54,10 +55,10 @@ function lab_details_html($text) {
     return '<ul><li>' . implode('</li><li>', array_map('esc_html', $lines)) . '</li></ul>';
 }
 
-function lab_entries_html($id, $section, $title) {
+function lab_entries_html($id, $section, $title, $edit = '') {
     $list = lab_entries($id, $section);
     if (!$list) return '';
-    $html = '<section class="lbx-s-' . esc_attr($section) . '"><h2>' . esc_html($title) . '</h2>';
+    $html = '<section class="lbx-s-' . esc_attr($section) . '"><h2>' . esc_html($title) . $edit . '</h2>';
     foreach ($list as $e) {
         $name = esc_html($e['title']);
         if ($e['url']) $name = '<a href="' . esc_url($e['url']) . '">' . $name . '</a>';
@@ -92,7 +93,7 @@ function lab_entries_form($id) {
     }
     foreach (LAB_ENTRY_SECTIONS as $section => $label) {
         $list = lab_entries($id, $section);
-        $html .= '<details><summary>' . esc_html($label) . ' (' . count($list) . ')</summary><div class="lab-rows">';
+        $html .= '<details data-section="' . esc_attr($section) . '"><summary>' . esc_html($label) . ' (' . count($list) . ')</summary><div class="lab-rows">';
         foreach ($list as $i => $e) $html .= lab_entry_row($section, $i, $e);
         $html .= '</div><template>' . lab_entry_row($section, '__i__') . '</template>'
             . '<button type="button" class="lab-add">Add entry</button></details>';
@@ -149,32 +150,47 @@ function lab_decode_json($raw) {
     return is_array($json) ? $json : null;
 }
 
-// Runs after ACF has saved, so imported text is not overwritten by the form
-function lab_save_cv($id) {
+// Runs after other fields are saved, so imported text wins
+function lab_save_cv($id, $import_only = false) {
     $sections = (array) wp_unslash($_POST['lab_entries'] ?? []);
     $raw = trim((string) wp_unslash($_POST['lab_entries_json'] ?? ''));
     $json = $raw === '' ? [] : lab_decode_json($raw);
     if ($json === null) {
+        if ($import_only) return false;
         set_transient('lab_import_error_' . get_current_user_id(), 1, 300);
         $json = [];
     }
-    $lists = array_filter(array_intersect_key($json, LAB_ENTRY_SECTIONS), 'is_array');
-    lab_save_entries($id, array_merge($sections, $lists));
+    $text_keys = ['bio', 'interests', 'skills', 'languages', 'other'];
+    $link_keys = ['linkedin', 'github', 'orcid', 'researchgate', 'osf', 'website'];
+    $lists = array_intersect_key($json, LAB_ENTRY_SECTIONS);
+    if ($import_only) {
+        $fields = array_intersect_key($json, array_flip(array_merge($text_keys, $link_keys)));
+        if (!$lists && !$fields) return false;
+        foreach ($fields as $value) {
+            if (!is_string($value)) return false;
+        }
+        foreach ($lists as $key => $list) {
+            if (!is_array($list) || array_values($list) !== $list) return false;
+            $lists[$key] = lab_clean_entries($list);
+            if (count($lists[$key]) !== count($list)) return false;
+        }
+        foreach ($lists as $key => $list) {
+            update_post_meta($id, "member_entries_$key", wp_slash($list));
+        }
+    } else {
+        $lists = array_filter($lists, 'is_array');
+        lab_save_entries($id, array_merge($sections, $lists));
+    }
     // An imported section also clears its old text box, so it cannot reappear
     foreach (array_keys($lists) as $k) update_post_meta($id, "member_$k", '');
-    foreach (['bio', 'interests', 'skills', 'languages', 'other'] as $k) {
+    foreach ($text_keys as $k) {
         if (isset($json[$k]) && is_string($json[$k])) update_post_meta($id, "member_$k", wp_slash(wp_kses_post($json[$k])));
     }
-    foreach (['linkedin', 'github', 'orcid', 'researchgate', 'osf', 'website'] as $k) {
+    foreach ($link_keys as $k) {
         if (isset($json[$k]) && is_string($json[$k])) update_post_meta($id, "member_$k", esc_url_raw($json[$k]));
     }
+    return true;
 }
-
-// Front-end save: ACF has already checked the form's nonce
-add_action('acf/save_post', function ($id) {
-    if (is_admin() || empty($_POST['lab_entries_sent']) || (int) $id !== (int) lab_my_profile()) return;
-    lab_save_cv($id);
-}, 15);
 
 add_action('add_meta_boxes_members', function () {
     if (!current_user_can('manage_options')) return;
