@@ -51,6 +51,15 @@ patterns, Customizer and plugin settings).
 - A section with entries replaces its old text box on the public page.
 - Admins can import JSON from the member edit screen.
 
+## Certificates
+Made with [certqr](https://github.com/abdihere/certificate-qr-generator); this plugin only links to them.
+1. Workshops > Registrations: mark who attended, save, then **Download certificate list**.
+2. Load it in certqr, make the certificates and upload the `site` folder, for example to `/certificates/ephys2026/`.
+3. Put the address of `find.html` in the workshop's **Certificate page** field.
+4. Upload the `people.csv` that certqr gives back. Attendees then see their certificate in My account.
+
+QR codes contain the full address, so never move or rename an uploaded certificate folder.
+
 ## Database-specific values
 - `inc/site.php` uses synced pattern IDs 1263 (header) and 1275 (footer).
 - A synced pattern titled `404` is used for missing pages.

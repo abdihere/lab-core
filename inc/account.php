@@ -164,12 +164,12 @@ add_shortcode('lab_my_account', function () {
     // Hidden or draft profiles have no public page, so they are edited here
     if ($profile && !lab_has_page($profile)) $html .= lab_profile_editing($profile);
 
-    $rows = $wpdb->get_results($wpdb->prepare('SELECT workshop_id, status FROM ' . lab_ws_table()
+    $rows = $wpdb->get_results($wpdb->prepare('SELECT workshop_id, status, attended, certificate FROM ' . lab_ws_table()
         . " WHERE user_id = %d AND status <> 'cancelled' ORDER BY created DESC", $user->ID));
     $html .= '<details class="lab-box"' . ($profile && !isset($_GET['workshops']) ? '' : ' open') . '><summary>My workshops (' . count((array) $rows) . ')</summary>';
     foreach ($rows as $row) {
         $html .= '<p><a href="' . esc_url(get_permalink($row->workshop_id)) . '">' . esc_html(get_the_title($row->workshop_id))
-            . '</a> <span class="lab-tag">' . esc_html($row->status) . '</span></p>';
+            . '</a> <span class="lab-tag">' . esc_html($row->status) . '</span>' . lab_cert_links($row) . '</p>';
     }
     if (!$rows) $html .= '<p>You have no registrations yet. <a href="' . esc_url(home_url('/workshops/')) . '">Browse workshops</a></p>';
     return $html . '</details></div>';

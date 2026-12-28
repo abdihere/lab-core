@@ -60,7 +60,7 @@ function lab_ws_id($id) {
 }
 
 add_action('init', function () {
-    if (get_option('lab_db_version') === '1') return;
+    if (get_option('lab_db_version') === '2') return;
     global $wpdb;
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     $table = lab_ws_table();
@@ -71,12 +71,13 @@ add_action('init', function () {
         full_name varchar(190) NOT NULL,
         status varchar(20) NOT NULL,
         attended tinyint(1) NOT NULL DEFAULT 0,
+        certificate varchar(40) NOT NULL DEFAULT '',
         created datetime NOT NULL,
         PRIMARY KEY  (id),
         UNIQUE KEY person (workshop_id,user_id)
     ) " . $wpdb->get_charset_collate() . ';');
-    if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table)) === $table) {
-        update_option('lab_db_version', '1');
+    if ($wpdb->get_var("SHOW COLUMNS FROM $table LIKE 'certificate'")) {
+        update_option('lab_db_version', '2');
     }
 });
 
@@ -96,6 +97,7 @@ add_action('acf/init', function () {
             $f('deadline', 'Last day to register', 'date_picker', ['instructions' => 'Empty = no deadline']),
             $f('capacity', 'Seats', 'number', ['instructions' => 'Empty = unlimited']),
             $f('fee', 'Fee (toman)', 'number', ['instructions' => 'Empty = free']),
+            $f('certificates', 'Certificate page', 'url', ['instructions' => 'The address of find.html, once certificates are uploaded']),
             $tab('en', 'English'),
             $f('place', 'Location', 'text'),
             $f('about', 'Description', 'wysiwyg', $editor),
@@ -188,6 +190,11 @@ add_filter('the_content', function ($content) {
         if ($value !== '') $html .= '<li><strong>' . esc_html($label) . ':</strong> ' . esc_html($value) . '</li>';
     }
     $html .= '</ul>';
+
+    $certificates = lab_cert_base($id);
+    if ($certificates) {
+        $html .= '<p><a href="' . esc_url($certificates . 'find.html') . '">' . esc_html(lab_t('Find your certificate', 'گواهی خود را پیدا کنید')) . '</a></p>';
+    }
 
     $messages = [
         'confirmed' => lab_t('You are registered.', 'ثبت‌نام انجام شد.'),
@@ -323,9 +330,9 @@ function lab_ws_admin() {
 
     if ($id) {
         $export = wp_nonce_url(admin_url('admin-post.php?action=lab_export&workshop=' . $id), 'lab_export');
-        echo '<p>Seats taken: ' . (int) lab_ws_taken($id) . ' | <a href="' . esc_url($export) . '">Export CSV</a></p><form method="post">';
+        echo '<p>Seats taken: ' . (int) lab_ws_taken($id) . ' | <a href="' . esc_url($export) . '">Export CSV</a></p>' . lab_cert_admin($id) . '<form method="post">';
         wp_nonce_field('lab_rows_' . $id);
-        echo '<table class="widefat striped"><thead><tr><th>Name</th><th>Email</th><th>Date</th><th>Status</th><th>Attended</th></tr></thead><tbody>';
+        echo '<table class="widefat striped"><thead><tr><th>Name</th><th>Email</th><th>Date</th><th>Status</th><th>Attended</th><th>Certificate</th></tr></thead><tbody>';
         foreach (lab_ws_rows($id) as $row) {
             $user = get_userdata($row->user_id);
             echo '<tr><td>' . esc_html($row->full_name) . '</td><td>' . esc_html($user ? $user->user_email : '') . '</td><td>'
@@ -333,7 +340,8 @@ function lab_ws_admin() {
             foreach ($statuses as $key => $label) {
                 echo '<option value="' . esc_attr($key) . '" ' . selected($row->status, $key, false) . '>' . esc_html($label) . '</option>';
             }
-            echo '</select></td><td><input type="checkbox" value="1" name="rows[' . (int) $row->id . '][attended]" ' . checked($row->attended, 1, false) . '></td></tr>';
+            echo '</select></td><td><input type="checkbox" value="1" name="rows[' . (int) $row->id . '][attended]" ' . checked($row->attended, 1, false) . '></td><td>'
+                . esc_html($row->certificate ?: '—') . '</td></tr>';
         }
         echo '</tbody></table><p><button class="button button-primary">Save</button></p></form>';
     }
