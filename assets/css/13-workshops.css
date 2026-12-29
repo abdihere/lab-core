@@ -1,0 +1,54 @@
+/* ========== WORKSHOPS (list and single page) ========== */
+.lab-workshop {
+    --ink: var(--global-palette3); --green: var(--global-palette1); --rule: var(--global-palette6);
+    max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; color: var(--ink);
+}
+.lab-ws-page { padding: 26px 18px 58px; } /* the theme adds 6px around single pages */
+.lab-workshop p { margin: 0; }
+.lab-ws-top { display: flex; justify-content: space-between; gap: 20px; font-size: 1rem; }
+.lab-ws-list .lab-ws-top { justify-content: flex-end; }
+.lab-workshop h1 { margin: 16px 0 28px; }
+.lab-ws-list h1 { text-align: center; }
+.lab-workshop h2 {
+    margin: 40px 0 20px; padding-bottom: 8px; border-bottom: 2px solid; color: var(--green);
+    font-size: 1.2rem; line-height: 1.3; letter-spacing: .04em;
+}
+.lab-ws-photo { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; overflow: hidden; background: var(--global-palette7); }
+.lab-ws-photo img { width: 100%; height: 100%; object-fit: cover; }
+.lab-ws-photo span { color: var(--green); font-family: var(--global-heading-font-family); font-size: 2.6rem; }
+
+.lab-ws-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 24px; }
+.lab-ws-card { display: flex; flex-direction: column; border: 1px solid var(--ink); background: var(--global-palette9); }
+.lab-ws-card .lab-ws-photo { border-bottom: 1px solid var(--ink); }
+.lab-ws-text { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 20px; }
+.lab-ws-text h3 { margin: 0; font-size: 1.3rem; line-height: 1.3; }
+.lab-ws-date { color: var(--green); font-size: .9rem; font-weight: 700; }
+.lab-ws-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; }
+.lab-ws-foot strong { font-size: .85rem; }
+.lab-ws-foot .button { white-space: nowrap; }
+.lab-workshop .lab-ws-past { margin: 0; padding: 0; list-style: none; }
+.lab-ws-past li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.lab-ws-past a { color: inherit; font-weight: 700; }
+
+.lab-ws-cols > aside { padding: 20px 24px 24px; border: 1px solid var(--ink); border-top: 4px solid var(--green); background: var(--global-palette9); }
+.lab-ws-cols dl { margin: 0 0 20px; }
+.lab-ws-cols dl div { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.lab-ws-cols dt { font-size: .8rem; font-weight: 400; }
+.lab-ws-cols dd { margin: 0; font-weight: 600; }
+.lab-ws-cols aside > * + p, .lab-ws-cols aside form { margin-top: 14px; }
+.lab-ws-cols aside :is(.button, button) { display: block; width: 100%; box-sizing: border-box; text-align: center; }
+.lab-ws-cols aside input[type="text"] { width: 100%; margin: 6px 0 14px; box-sizing: border-box; }
+.lab-ws-cols aside label, .lab-ws-note { font-size: .85rem; }
+.lab-ws-about { min-width: 0; margin-top: 28px; overflow-wrap: break-word; }
+.lab-ws-about .lab-ws-photo { border: 1px solid var(--ink); }
+.lab-ws-about :is(p, ul, ol) { margin: 0 0 16px; }
+@media (min-width: 900px) {
+    .lab-ws-cols { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 48px; align-items: start; }
+    .lab-ws-cols > aside { order: 2; }
+    .lab-ws-about { margin-top: 0; }
+    .lab-ws-about > h2:first-child { margin-top: 0; }
+}
+
+.lab-workshop[lang="fa"] :is(h1, .button, button, .lab-ws-photo span) { font-family: "Vazirmatn", sans-serif; }
+.lab-workshop[lang="fa"] :is(h1, h2, h3) { line-height: 1.6; letter-spacing: 0; }
+.lab-workshop[lang="fa"] .lab-ws-top a[lang="en"] { font-family: var(--global-body-font-family); }

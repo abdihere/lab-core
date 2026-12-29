@@ -40,7 +40,7 @@ add_filter('kadence_post_layout', function ($layout) {
     $members = is_singular(['member', 'members'])
         || is_post_type_archive(['member', 'members']);
 
-    if (!is_page() && !$members) {
+    if (!is_page() && !$members && !is_singular('workshop')) {
         return $layout; // Leave news posts and other content alone.
     }
 

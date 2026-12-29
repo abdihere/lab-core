@@ -30,16 +30,16 @@ function lab_digits($text) {
 }
 
 // Jalali in Persian (needs PHP intl), Gregorian in English
-function lab_date($value) {
+function lab_date($value, $short = false) {
     if ($value === '') return '';
     $date = date_create_immutable($value, new DateTimeZone('UTC'));
     if (!$date) return $value;
     if (lab_lang() === 'fa' && class_exists('IntlDateFormatter')) {
         $f = new IntlDateFormatter('fa_IR@calendar=persian', IntlDateFormatter::FULL, IntlDateFormatter::NONE,
-            'UTC', IntlDateFormatter::TRADITIONAL, 'EEEE d MMMM y، HH:mm');
+            'UTC', IntlDateFormatter::TRADITIONAL, $short ? 'd MMMM' : 'EEEE d MMMM y، HH:mm');
         return $f->format($date);
     }
-    return $date->format('l, j F Y, H:i');
+    return $date->format($short ? 'j M' : 'l, j F Y, H:i');
 }
 
 function lab_ws_fee($id) {
@@ -137,6 +137,8 @@ function lab_ws_row($id, $user) {
 }
 
 function lab_ws_closed($id) {
+    $start = lab_ws_get($id, 'start');
+    if ($start !== '' && $start < current_time('mysql')) return true;
     $deadline = str_replace('-', '', lab_ws_get($id, 'deadline')); // stored as Ymd
     return $deadline !== '' && current_time('Ymd') > $deadline;
 }
@@ -158,12 +160,89 @@ function lab_ws_mail($user_id, $workshop_id, $status) {
 
 /* ---------- Workshop page ---------- */
 add_filter('body_class', function ($classes) {
-    if (is_singular('workshop') && lab_lang() === 'fa') $classes[] = 'lab-fa';
+    if ((is_singular('workshop') || is_post_type_archive('workshop')) && lab_lang() === 'fa') $classes[] = 'lab-fa';
     return $classes;
 });
 add_action('template_redirect', function () {
-    if (is_singular('workshop')) do_action('litespeed_control_set_nocache', 'workshop registration');
+    if (is_singular('workshop') || is_post_type_archive('workshop')) {
+        do_action('litespeed_control_set_nocache', 'workshop registration');
+    }
 });
+
+function lab_ws_fee_text($id) {
+    $fee = lab_ws_fee($id);
+    return $fee ? lab_digits(number_format($fee)) . lab_t(' toman', ' تومان') : lab_t('Free', 'رایگان');
+}
+
+function lab_ws_full($id) {
+    $capacity = (int) lab_ws_get($id, 'capacity');
+    return $capacity && lab_ws_taken($id) >= $capacity;
+}
+
+function lab_ws_open_tag($class) {
+    return '<div class="lab-workshop ' . $class . '" lang="' . lab_lang() . '" dir="' . (lab_lang() === 'fa' ? 'rtl' : 'ltr') . '">';
+}
+
+function lab_ws_switch($url) {
+    $other = lab_lang() === 'fa' ? 'en' : 'fa';
+    return '<a lang="' . $other . '" href="' . esc_url(add_query_arg('wlang', $other, $url)) . '">'
+        . ($other === 'fa' ? 'فارسی' : 'English') . '</a>';
+}
+
+function lab_ws_card($post) {
+    $id = lab_ws_id($post->ID);
+    $start = lab_ws_get($id, 'start');
+    $capacity = (int) lab_ws_get($id, 'capacity');
+    $closed = lab_ws_closed($id);
+    $full = lab_ws_full($id);
+    $status = $closed ? lab_t('Registration closed', 'پایان مهلت ثبت‌نام')
+        : ($full ? lab_t('Full', 'تکمیل ظرفیت')
+        : ($capacity ? lab_digits($capacity - lab_ws_taken($id)) . lab_t(' seats left', ' جای خالی') : lab_t('Open', 'در حال ثبت‌نام')));
+    $title = get_the_title($post);
+    $url = add_query_arg('wlang', lab_lang(), get_permalink($post));
+    $image = get_the_post_thumbnail($post, 'medium_large', ['alt' => '']);
+    $details = array_filter([lab_ws_text($id, 'place'), lab_ws_fee_text($id)]);
+
+    return '<article class="lab-ws-card"><div class="lab-ws-photo">'
+        . ($image ?: '<span>' . esc_html($start !== '' ? lab_date($start, true) : lab_t('Workshop', 'کارگاه')) . '</span>') . '</div>'
+        . '<div class="lab-ws-text">'
+        . ($start !== '' ? '<p class="lab-ws-date">' . esc_html(lab_date($start)) . '</p>' : '')
+        . '<h3>' . esc_html($title) . '</h3><p>' . esc_html(implode(' · ', $details)) . '</p>'
+        . '<div class="lab-ws-foot"><strong>' . esc_html($status) . '</strong><a class="button' . ($closed || $full ? ' button-style-outline' : '')
+        . '" href="' . esc_url($url) . '" aria-label="' . esc_attr(($closed || $full ? lab_t('Details', 'جزئیات') : lab_t('Register', 'ثبت‌نام')) . ': ' . $title) . '">'
+        . esc_html($closed || $full ? lab_t('Details', 'جزئیات') : lab_t('Register', 'ثبت‌نام')) . '</a></div></div></article>';
+}
+
+// The workshops list: upcoming by date, then past, newest first
+add_action('template_redirect', function () {
+    if (!is_post_type_archive('workshop') || is_feed()) return;
+    $upcoming = $past = [];
+    foreach (get_posts(['post_type' => 'workshop', 'numberposts' => -1]) as $post) {
+        $start = lab_ws_get(lab_ws_id($post->ID), 'start');
+        if ($start !== '' && $start < current_time('Y-m-d')) $past["$start $post->ID"] = $post;
+        else $upcoming[($start ?: '9999') . " $post->ID"] = $post;
+    }
+    ksort($upcoming);
+    krsort($past);
+
+    get_header();
+    echo lab_ws_open_tag('lab-ws-list') . '<p class="lab-ws-top">' . lab_ws_switch(get_post_type_archive_link('workshop')) . '</p>'
+        . '<h1 class="page-title">' . esc_html(lab_t('Workshops', 'کارگاه‌ها')) . '</h1>'
+        . '<h2>' . esc_html(lab_t('Upcoming', 'پیش رو')) . '</h2>'
+        . ($upcoming ? '<div class="lab-ws-grid">' . implode('', array_map('lab_ws_card', $upcoming)) . '</div>'
+            : '<p>' . esc_html(lab_t('No workshops are planned right now.', 'در حال حاضر کارگاهی برنامه‌ریزی نشده است.')) . '</p>');
+    if ($past) {
+        echo '<h2>' . esc_html(lab_t('Past workshops', 'کارگاه‌های گذشته')) . '</h2><ul class="lab-ws-past">';
+        foreach ($past as $post) {
+            echo '<li><a href="' . esc_url(add_query_arg('wlang', lab_lang(), get_permalink($post))) . '">' . esc_html(get_the_title($post))
+                . '</a><span>' . esc_html(lab_date(lab_ws_get(lab_ws_id($post->ID), 'start'))) . '</span></li>';
+        }
+        echo '</ul>';
+    }
+    echo '</div>';
+    get_footer();
+    exit;
+}, 20);
 
 add_filter('the_content', function ($content) {
     if (!is_singular('workshop') || !in_the_loop() || !is_main_query() || post_password_required()) {
@@ -173,23 +252,31 @@ add_filter('the_content', function ($content) {
     $fee = lab_ws_fee($id);
     $capacity = (int) lab_ws_get($id, 'capacity');
 
-    $other = lab_lang() === 'fa' ? 'en' : 'fa';
     $link = add_query_arg('wlang', lab_lang(), get_permalink());
     $about = lab_ws_text($id, 'about');
     if ($about !== '') $content = wp_kses_post($about);
 
-    $html = '<div class="lab-workshop" lang="' . lab_lang() . '" dir="' . (lab_lang() === 'fa' ? 'rtl' : 'ltr') . '">'
-        . '<p><a href="' . esc_url(add_query_arg('wlang', $other, get_permalink())) . '">'
-        . ($other === 'fa' ? 'فارسی' : 'English') . '</a></p>' . $content . '<ul>';
+    $image = get_the_post_thumbnail(null, 'large', ['alt' => '']);
+    $all = add_query_arg('wlang', lab_lang(), get_post_type_archive_link('workshop'));
+
+    $text = ($image ? '<div class="lab-ws-photo">' . $image . '</div>' : '')
+        . (trim($content) !== '' ? '<h2>' . esc_html(lab_t('About', 'درباره')) . '</h2>' . $content : '');
+    $top = lab_ws_open_tag('lab-ws-page') . '<p class="lab-ws-top"><a href="' . esc_url($all) . '">'
+        . esc_html(lab_t('All workshops', 'همهٔ کارگاه‌ها')) . '</a>' . lab_ws_switch(get_permalink()) . '</p>'
+        . '<h1 class="entry-title">' . esc_html(get_the_title()) . '</h1><div class="lab-ws-cols"><aside>';
+    // The box comes first in the page, so phones show it above the description
+    $end = '</aside><div class="lab-ws-about">' . $text . '</div></div></div>';
+
+    $html = $top . '<dl>';
     foreach ([
         lab_t('Date', 'تاریخ') => lab_date(lab_ws_get($id, 'start')),
         lab_t('Location', 'مکان') => lab_ws_text($id, 'place'),
-        lab_t('Fee', 'هزینه') => $fee ? lab_digits(number_format($fee)) . lab_t(' toman', ' تومان') : lab_t('Free', 'رایگان'),
-        lab_t('Seats left', 'ظرفیت باقی‌مانده') => $capacity ? lab_digits(max(0, $capacity - lab_ws_taken($id))) : '',
+        lab_t('Fee', 'هزینه') => lab_ws_fee_text($id),
+        lab_t('Seats left', 'ظرفیت باقی‌مانده') => $capacity && !lab_ws_closed($id) ? lab_digits(max(0, $capacity - lab_ws_taken($id))) : '',
     ] as $label => $value) {
-        if ($value !== '') $html .= '<li><strong>' . esc_html($label) . ':</strong> ' . esc_html($value) . '</li>';
+        if ($value !== '') $html .= '<div><dt>' . esc_html($label) . '</dt><dd>' . esc_html($value) . '</dd></div>';
     }
-    $html .= '</ul>';
+    $html .= '</dl>';
 
     $certificates = lab_cert_base($id);
     if ($certificates) {
@@ -206,12 +293,17 @@ add_filter('the_content', function ($content) {
     $msg = sanitize_key($_GET['lab_msg'] ?? '');
     if (isset($messages[$msg])) $html .= '<p role="status"><strong>' . esc_html($messages[$msg]) . '</strong></p>';
 
+    $stopped = lab_ws_closed($id) ? lab_t('Registration is closed.', 'مهلت ثبت‌نام تمام شده است.')
+        : (lab_ws_full($id) ? $messages['full'] : '');
+
     if (!is_user_logged_in()) {
-        $html .= '<p><a href="' . esc_url(wp_login_url($link)) . '">' . esc_html(lab_t('Log in to register', 'برای ثبت‌نام وارد شوید')) . '</a>';
+        if ($stopped) return $html . '<p>' . esc_html($stopped) . '</p>' . $end;
+        $html .= '<p><a class="button" href="' . esc_url(wp_login_url($link)) . '">' . esc_html(lab_t('Register', 'ثبت‌نام')) . '</a></p><p class="lab-ws-note">'
+            . esc_html(lab_t('You need to sign in to register.', 'برای ثبت‌نام باید وارد شوید.'));
         if (get_option('users_can_register')) {
-            $html .= ' | <a href="' . esc_url(wp_registration_url()) . '">' . esc_html(lab_t('Create an account', 'ساخت حساب')) . '</a>';
+            $html .= ' <a href="' . esc_url(wp_registration_url()) . '">' . esc_html(lab_t('Create an account', 'ساخت حساب')) . '</a>';
         }
-        return $html . '</p></div>';
+        return $html . '</p>' . $end;
     }
 
     $row = lab_ws_row($id, get_current_user_id());
@@ -230,16 +322,14 @@ add_filter('the_content', function ($content) {
         if (!$row->attended && ($row->status === 'pending' || !$fee)) {
             $html .= $form . '<button type="submit" name="do" value="cancel">' . esc_html(lab_t('Cancel registration', 'لغو ثبت‌نام')) . '</button></form>';
         }
-    } elseif (lab_ws_closed($id)) {
-        $html .= '<p>' . esc_html(lab_t('Registration is closed.', 'مهلت ثبت‌نام تمام شده است.')) . '</p>';
-    } elseif ($capacity && lab_ws_taken($id) >= $capacity) {
-        $html .= '<p>' . esc_html($messages['full']) . '</p>';
+    } elseif ($stopped) {
+        if ($msg !== 'full') $html .= '<p>' . esc_html($stopped) . '</p>';
     } else {
         $html .= $form . '<p><label>' . esc_html(lab_t('Full name (as it should appear on your certificate)', 'نام کامل (مطابق گواهی)'))
             . '<br><input type="text" name="full_name" required maxlength="190" value="' . esc_attr(wp_get_current_user()->display_name) . '"></label></p>'
             . '<button type="submit" name="do" value="register">' . esc_html(lab_t('Register', 'ثبت‌نام')) . '</button></form>';
     }
-    return $html . '</div>';
+    return $html . $end;
 }, 20);
 
 add_action('admin_post_lab_register', function () {

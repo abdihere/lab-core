@@ -65,6 +65,10 @@ QR codes contain the full address, so never move or rename an uploaded certifica
 - A synced pattern titled `404` is used for missing pages.
 - The photo placeholder is a file in `wp-content/uploads`.
 
+## Workshops list
+`/workshops/` is drawn by `inc/workshops.php`: upcoming workshops as cards by date, then past ones. A card shows the
+featured image, or the date if there is none. Registration closes at the last day to register, or when the workshop starts.
+
 ## Link previews
 `inc/site.php` prints the description and Open Graph tags. The text comes from the page itself and the image is
 its featured image, or the site logo.
