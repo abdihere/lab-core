@@ -13,14 +13,16 @@
     margin: 40px 0 20px; padding-bottom: 8px; border-bottom: 2px solid; color: var(--green);
     font-size: 1.2rem; line-height: 1.3; letter-spacing: .04em;
 }
-.lab-ws-photo { display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; overflow: hidden; background: var(--global-palette7); }
-.lab-ws-photo img { width: 100%; height: 100%; object-fit: cover; }
+/* Pictures are never cropped, because most are posters with text up to the edges */
+.lab-ws-photo { display: flex; align-items: center; justify-content: center; min-height: 180px; background: var(--global-palette7); }
+.lab-ws-photo img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(540px, 75vh); }
 .lab-ws-photo span { color: var(--green); font-family: var(--global-heading-font-family); font-size: 2.6rem; }
 
 .lab-ws-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 24px; }
-.lab-ws-card { display: flex; flex-direction: column; border: 1px solid var(--ink); background: var(--global-palette9); }
+/* Shared rows keep the text of neighbouring cards level, whatever shape their pictures have */
+.lab-ws-card { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; border: 1px solid var(--ink); background: var(--global-palette9); }
 .lab-ws-card .lab-ws-photo { border-bottom: 1px solid var(--ink); }
-.lab-ws-text { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 20px; }
+.lab-ws-text { display: flex; flex-direction: column; gap: 10px; padding: 20px; }
 .lab-ws-text h3 { margin: 0; font-size: 1.3rem; line-height: 1.3; }
 .lab-ws-date { color: var(--green); font-size: .9rem; font-weight: 700; }
 .lab-ws-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; }
@@ -40,7 +42,14 @@
 .lab-ws-cols aside input[type="text"] { width: 100%; margin: 6px 0 14px; box-sizing: border-box; }
 .lab-ws-cols aside label, .lab-ws-note { font-size: .85rem; }
 .lab-ws-about { min-width: 0; margin-top: 28px; overflow-wrap: break-word; }
-.lab-ws-about .lab-ws-photo { border: 1px solid var(--ink); }
+.lab-ws-about .lab-ws-photo { min-height: 0; margin-bottom: 28px; border: 1px solid var(--ink); }
+@media (min-width: 600px) {
+    .lab-ws-about .is-tall { float: inline-start; width: min(45%, 320px); margin: 0 0 20px; margin-inline-end: 32px; }
+    .lab-ws-about .is-tall img { max-height: none; }
+    .lab-ws-about .is-tall + h2 { margin-top: 0; }
+    .lab-ws-about :is(h2, h3, ul, ol) { display: flow-root; } /* lines and bullets stay beside the poster, not under it */
+}
+.lab-ws-about::after { content: ""; display: block; clear: both; }
 .lab-ws-about :is(p, ul, ol) { margin: 0 0 16px; }
 @media (min-width: 900px) {
     .lab-ws-cols { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 48px; align-items: start; }

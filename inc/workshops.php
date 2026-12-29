@@ -259,7 +259,10 @@ add_filter('the_content', function ($content) {
     $image = get_the_post_thumbnail(null, 'large', ['alt' => '']);
     $all = add_query_arg('wlang', lab_lang(), get_post_type_archive_link('workshop'));
 
-    $text = ($image ? '<div class="lab-ws-photo">' . $image . '</div>' : '')
+    // Most pictures are upright posters: shown whole beside the text, and the full size opens on tap
+    [$full, $width, $height] = wp_get_attachment_image_src(get_post_thumbnail_id(), 'full') ?: ['', 0, 0];
+    $text = ($image ? '<a class="lab-ws-photo' . ($height > $width ? ' is-tall' : '') . '" href="' . esc_url($full) . '" aria-label="'
+        . esc_attr(lab_t('Open the full-size picture', 'دیدن تصویر در اندازهٔ کامل')) . '">' . $image . '</a>' : '')
         . (trim($content) !== '' ? '<h2>' . esc_html(lab_t('About', 'درباره')) . '</h2>' . $content : '');
     $top = lab_ws_open_tag('lab-ws-page') . '<p class="lab-ws-top"><a href="' . esc_url($all) . '">'
         . esc_html(lab_t('All workshops', 'همهٔ کارگاه‌ها')) . '</a>' . lab_ws_switch(get_permalink()) . '</p>'

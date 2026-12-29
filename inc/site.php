@@ -84,12 +84,12 @@ add_action('wp_head', function () {
         $text = $found[1][0];
     }
     $text = wp_trim_words(strip_shortcodes(wp_strip_all_tags(str_replace('<', ' <', $text))), 30) ?: get_bloginfo('description') ?: get_bloginfo('name');
-    $image = wp_get_attachment_image_url(($id ? get_post_thumbnail_id($id) : 0) ?: get_theme_mod('custom_logo'), 'large');
+    [$image, $width, $height] = wp_get_attachment_image_src(($id ? get_post_thumbnail_id($id) : 0) ?: get_theme_mod('custom_logo'), 'large') ?: ['', 0, 0];
     $url = $id ? get_permalink($id) : (is_post_type_archive() ? get_post_type_archive_link(get_query_var('post_type')) : '');
 
     printf('<meta name="description" content="%s">' . "\n", esc_attr($text));
     $tags = ['type' => 'website', 'site_name' => get_bloginfo('name'), 'title' => wp_get_document_title(),
-        'description' => $text, 'image' => $image, 'url' => $url];
+        'description' => $text, 'image' => $image, 'image:width' => $width, 'image:height' => $height, 'url' => $url];
     foreach (array_filter($tags) as $name => $value) {
         printf('<meta property="og:%s" content="%s">' . "\n", $name, esc_attr($value));
     }

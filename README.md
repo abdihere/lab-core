@@ -73,7 +73,8 @@ QR codes contain the full address, so never move or rename an uploaded certifica
 
 ## Workshops list
 `/workshops/` is drawn by `inc/workshops.php`: upcoming workshops as cards by date, then past ones. A card shows the
-featured image, or the date if there is none. Registration closes at the last day to register, or when the workshop starts.
+featured image, or the date if there is none. Pictures are never cropped, because most are upright posters. On the workshop
+page a poster sits beside the text and opens in full size. Registration closes at the last day to register, or when the workshop starts.
 
 ## Link previews
 `inc/site.php` prints the description and Open Graph tags. The text comes from the page itself and the image is
@@ -82,3 +83,35 @@ its featured image, or the site logo.
 ## Daily work
 Commit, `git push`, `./deploy.sh`. Deleted or renamed files must also be
 removed from the server by hand.
+
+## Roadmap
+1. **Members:** built, invitations work on the live site. Left: try it with a real member, choose the edit rule in Members > Changes, invite everyone.
+2. **Workshops:** built. Left: a real registration, cancellation and certificate on the live site. Later: workshops with several sessions.
+3. **Publications page:** planned.
+4. **News and photo gallery:** planned, along with their menu links.
+5. **Home page:** partly built. Left: latest workshops, news and publications.
+6. **Before launch:** content fixes, privacy page, contact form test.
+7. **Move from the subdomain to the main domain:** planned, see below.
+8. **After launch:** Telegram bot.
+
+## Moving to the main domain
+Not started. The site runs on a subdomain until launch.
+
+Before:
+- [ ] Back up the files and database of both sites, and check that the backups open.
+- [ ] List what is on the main domain now and what has to stay.
+- [ ] **Leave `/certificates/` on the main domain exactly where it is.** Printed QR codes point to it, so moving or overwriting it breaks them.
+- [ ] Check that no page on the new site has the address `/certificates/`.
+
+Move:
+- [ ] Move WordPress to the main domain and check its HTTPS certificate.
+- [ ] Replace the old address in the database with a tool that handles serialized data, such as `wp search-replace`, with a dry run first. Home page images contain the subdomain.
+- [ ] Update `SITE_URL` and the FTP details in `.env`, and point the FTP account at the new `lab-core` folder.
+- [ ] Redirect every subdomain address to the same page on the main domain (301).
+- [ ] Save Settings > Permalinks, then purge LiteSpeed Cache.
+
+After:
+- [ ] Scan a printed certificate QR code and open the certificate search page.
+- [ ] Test the sign-in email, an invitation, a registration, the contact form and a link preview.
+- [ ] Check that Settings > Reading allows search engines.
+- [ ] Search the pages for the old subdomain, and keep the old site's backup until all of this passes.
