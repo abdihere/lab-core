@@ -111,7 +111,7 @@ function lab_editor($id, $profile) {
         . '<input type="hidden" name="section">' . wp_nonce_field('lab_profile_' . $profile, '_wpnonce', true, false)
         . '<h2 id="lab-title"></h2><div class="lab-fields"></div>'
         . '<input type="hidden" name="lab_form_end" value="1">'
-        . '<footer><button type="button" class="lab-cancel">Cancel</button><button type="submit">Save changes</button></footer></form></dialog>';
+        . '<footer><button type="button" class="button button-style-outline lab-cancel">Cancel</button><button type="submit">Save changes</button></footer></form></dialog>';
 
     $html .= '<template id="lab-profile" data-title="Edit profile"><p>Lab staff manage your name and your group, such as PhD Student.</p>'
         . '<label class="lab-f"><span>Profile photo</span><small>JPG, PNG or WebP, up to 5 MB. A portrait works best.</small>'
