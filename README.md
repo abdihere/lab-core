@@ -44,6 +44,7 @@ patterns, Customizer and plugin settings).
 - Signed-in members edit their own member page: an Edit button sits on each section. Admins can edit any member page.
 - `/my-account/` sends members to their page. It holds workshop registrations, and edits hidden or draft profiles.
 - Members > Changes sets whether member edits publish immediately (default) or wait for an admin, and shows waiting edits before and after.
+- Members position and zoom their photo in Edit profile. The browser crops it to 4:5, at most 960 px wide, and uploads only the cropped JPG, so the original is not kept.
 - Members can edit their role in the lab and the dates they joined and left. Only admins change names, the member group (PI, PhD Student and so on) and alumni status.
 
 ## CV entries

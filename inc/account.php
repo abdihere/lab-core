@@ -114,9 +114,14 @@ function lab_editor($id, $profile) {
         . '<footer><button type="button" class="button button-style-outline lab-cancel">Cancel</button><button type="submit">Save changes</button></footer></form></dialog>';
 
     $html .= '<template id="lab-profile" data-title="Edit profile"><p>Lab staff manage your name and your group, such as PhD Student.</p>'
-        . '<label class="lab-f"><span>Profile photo</span><small>JPG, PNG or WebP, up to 5 MB. A portrait works best.</small>'
+        . '<label class="lab-f"><span>Profile photo</span><small>JPG, PNG or WebP. You can move and zoom it after choosing.</small>'
         . '<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>'
-        . (has_post_thumbnail($id) ? '<label><input type="checkbox" name="remove_photo" value="1"> Remove photo</label>' : '')
+        . '<div class="lab-crop" hidden><div><canvas tabindex="0" role="img" aria-label="Photo preview. Use the arrow keys to move the photo."></canvas></div>'
+        . '<label class="lab-f"><span>Zoom</span><input type="range" min="1" max="4" step="0.01" value="1"></label>'
+        . '<p>Drag the photo to move it. In the members list on phones, only the part above the dashed line shows.</p></div>'
+        . (has_post_thumbnail($id) ? '<p class="lab-photo"><button type="button" class="lab-adjust" data-src="'
+            . esc_url(get_the_post_thumbnail_url($id, 'full')) . '">Adjust current photo</button>'
+            . '<label><input type="checkbox" name="remove_photo" value="1"> Remove photo</label></p>' : '')
         . lab_field('position', 'Headline', $meta('position'), 'Your degree or title, for example: MSc. Cognitive Science')
         . '<div class="lab-two">' . lab_field('start_date', 'Joined the lab', $meta('start_date'), 'For example: 2024-09 or 2024', 0, 'month')
         . lab_field('end_date', 'Left the lab', $meta('end_date'), 'Leave empty if you are still here.', 0, 'month') . '</div>'
