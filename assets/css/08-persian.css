@@ -16,5 +16,7 @@ html[lang^="fa"] i { font-style: normal; }
 }
 /* Direction follows the first letter of each title */
 .entry-title, .lbx-name, .lbx-line { unicode-bidi: plaintext; }
-.lab-workshop[lang="fa"], .lab-fa .entry-title { font-family: "Vazirmatn", sans-serif; line-height: 1.9; }
+.lab-workshop[lang="fa"], .lab-workshop[lang="fa"] :is(h2, h3, h4), .lab-fa .entry-title { font-family: "Vazirmatn", sans-serif; line-height: 1.9; }
 .lab-fa .entry-title { direction: rtl; text-align: right; }
+/* The theme indents lists from the left, which pushes the bullets over the frame */
+.lab-workshop[lang="fa"] :is(ul, ol) { padding: 0 36px 0 0; }
