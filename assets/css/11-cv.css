@@ -8,7 +8,7 @@
     .lbx-profile > aside { position: sticky; top: 195px; align-self: start; }
 }
 
-/* Section rail: only where the page has room beside the content */
+/* Section rail: beside the content on wide screens, a bar under the site header on phones */
 .lbx-rail { display: none; }
 @media (min-width: 1500px) {
     .lbx-rail { display: flex; flex-direction: column; position: fixed; top: 50%; transform: translateY(-50%);
@@ -19,6 +19,17 @@
     .lbx-rail a.is-current { font-weight: 700; }
 }
 .lbx-main h2 { scroll-margin-top: 140px; }
+@media (max-width: 600px) {
+    .lbx-profile { display: block; } /* a grid row would stop the bar from sticking */
+    .lbx-profile > aside { margin-bottom: 24px; }
+    .lbx-profile > .lbx-rail { display: flex; position: sticky; top: var(--lab-top, 77px); z-index: 3; margin: 0 0 20px; padding: 0;
+        overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--global-palette3, #16241B); }
+    .lbx-rail a { flex: none; padding: 12px 8px; border-bottom: 3px solid transparent; font-size: 0.875rem; line-height: 20px;
+        text-decoration: none; color: var(--global-palette4, #2D3B31); }
+    .lbx-rail a.is-current { font-weight: 700; color: var(--global-palette1, #0B5A22); border-bottom-color: currentColor; }
+    .lbx-rail a:focus-visible { outline: 2px solid var(--global-palette1, #0B5A22); outline-offset: -2px; }
+    .lbx-main h2 { scroll-margin-top: calc(var(--lab-top, 77px) + 64px - var(--wp-admin--admin-bar--height, 0px)); }
+}
 
 .lbx-s-software .lbx-entry strong { margin-right: 10px; }
 .lbx-s-software .lbx-entry-meta { display: inline-block; padding: 0 8px; font-size: 0.72rem; text-transform: uppercase;

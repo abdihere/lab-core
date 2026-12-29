@@ -40,6 +40,10 @@ patterns, Customizer and plugin settings).
 - Invitations: Members > Overview has an Invite button per member with a login email, and a test button that emails only you. Nothing is sent automatically.
 - Turn on Settings > General > Anyone can register, default role Subscriber.
 
+## Section navigation
+`inc/rail.php` lists a member page's sections when there are three or more: beside the CV on screens from 1500 px, and as a bar under
+the site header on phones up to 600 px.
+
 ## Member editor
 - Signed-in members edit their own member page: an Edit button sits on each section. Admins can edit any member page.
 - `/my-account/` sends members to their page. It holds workshop registrations, and edits hidden or draft profiles.
