@@ -75,3 +75,15 @@ html:not([lang^="fa"]) .lab-header .wp-block-site-title::before {
     }
 }
 
+/* Social and account icons: smaller than the pattern's own size, which the footer keeps */
+header .wp-block-kadence-icon.kt-svg-icons,
+.lab-header .wp-block-kadence-icon.kt-svg-icons { gap: 8px; }
+header .kt-svg-icon-wrap.kt-svg-style-stacked .kb-svg-icon-wrap,
+.lab-header .kt-svg-icon-wrap.kt-svg-style-stacked .kb-svg-icon-wrap {
+    box-sizing: border-box; width: 44px; height: 44px; padding: 0; font-size: 18px;
+    display: inline-flex; align-items: center; justify-content: center;
+}
+@media (min-width: 1025px) {
+    header .kt-svg-icon-wrap.kt-svg-style-stacked .kb-svg-icon-wrap,
+    .lab-header .kt-svg-icon-wrap.kt-svg-style-stacked .kb-svg-icon-wrap { width: 36px; height: 36px; font-size: 16px; }
+}
