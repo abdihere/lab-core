@@ -42,7 +42,8 @@ patterns, Customizer and plugin settings).
 
 ## Section navigation
 `inc/rail.php` lists a member page's sections when there are three or more: beside the CV on screens from 1500 px, and as a bar under
-the site header on phones up to 600 px.
+the site header on phones up to 600 px. The same file keeps the left column and its photo in view while scrolling, and makes
+the photo smaller on short screens.
 
 ## Member editor
 - Signed-in members edit their own member page: an Edit button sits on each section. Admins can edit any member page.

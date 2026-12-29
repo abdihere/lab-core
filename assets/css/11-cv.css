@@ -6,6 +6,13 @@
 /* Sidebar stays in view while the CV scrolls */
 @media (min-width: 601px) {
     .lbx-profile > aside { position: sticky; top: 195px; align-self: start; }
+    /* Set by the script in inc/rail.php on short screens: small photo beside the name, links below */
+    .lbx-profile > aside.is-compact { display: block; overflow-y: auto; scrollbar-width: thin; }
+    .is-compact .lbx-media { float: left; width: 32%; margin: 0 12px 8px 0; }
+    .is-compact .lbx-side-meta { display: block; }
+    .is-compact .lbx-side-meta > * { margin-bottom: 4px; }
+    .is-compact .lbx-links, .is-compact .lab-tools { clear: both; }
+    .is-compact .lab-tools { margin-top: 8px; }
 }
 
 /* Section rail: beside the content on wide screens, a bar under the site header on phones */

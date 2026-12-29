@@ -8,12 +8,28 @@ add_action('wp_footer', function () {
 <script>
 (function () {
     var box = document.querySelector('.lbx-profile'), side = box && box.querySelector(':scope > aside');
+    // The site header only becomes fixed once the page scrolls
+    function headerBottom() {
+        var fixed = document.querySelector('.wp-block-kadence-header .item-is-fixed'), admin = document.getElementById('wpadminbar');
+        var bars = [].filter.call(document.querySelectorAll('.wp-block-kadence-header .kb-header-container'), function (e) { return e.offsetHeight; });
+        return fixed ? fixed.getBoundingClientRect().bottom : (bars[0] ? bars[0].offsetHeight : 0) + (admin ? admin.offsetHeight : 0);
+    }
     function pin() {
-        side.style.top = '';
+        var photo = side.querySelector('.lbx-media');
+        side.style.top = side.style.maxHeight = photo.style.width = '';
+        side.classList.remove('is-compact');
         if (innerWidth < 601) return;
-        var top = box.getBoundingClientRect().top + scrollY;
-        // A column taller than the screen scrolls up to its last line, then stays
-        side.style.top = Math.min(top, innerHeight - side.offsetHeight - 16) + 'px';
+        var top = box.getBoundingClientRect().top + scrollY, under = headerBottom() + 16;
+        function excess() { return under + side.offsetHeight + 16 - innerHeight; }
+        // The photo always stays in view: it shrinks to fit, moves beside the name if it would get too small,
+        // and only then does the column scroll by itself
+        if (excess() > 0) {
+            var width = Math.floor((photo.offsetHeight - excess()) * 4 / 5);
+            if (width >= 150) photo.style.width = width + 'px';
+            else side.classList.add('is-compact');
+        }
+        if (excess() > 0) side.style.maxHeight = innerHeight - under - 16 + 'px';
+        side.style.top = Math.max(under, Math.min(top, innerHeight - side.offsetHeight - 16)) + 'px';
     }
     if (side) { addEventListener('load', pin); addEventListener('resize', pin); pin(); }
     var heads = document.querySelectorAll('.lbx-main h2');
@@ -39,16 +55,9 @@ add_action('wp_footer', function () {
         document.querySelector(a.hash).scrollIntoView({ behavior: 'smooth' }); // the sticky header misplaces itself after an instant jump
         history.replaceState(null, '', a.hash);
     }, true);
-    // The phone bar sits right under the site header, which only becomes fixed once the page scrolls
-    function place() {
-        var fixed = document.querySelector('.wp-block-kadence-header .item-is-fixed'), admin = document.getElementById('wpadminbar');
-        var bars = [].filter.call(document.querySelectorAll('.wp-block-kadence-header .kb-header-container'), function (e) { return e.offsetHeight; });
-        var top = fixed ? fixed.getBoundingClientRect().bottom : (bars[0] ? bars[0].offsetHeight : 0) + (admin ? admin.offsetHeight : 0);
-        box.style.setProperty('--lab-top', Math.floor(top) + 'px');
-    }
     var current;
     function mark() {
-        place();
+        box.style.setProperty('--lab-top', Math.floor(headerBottom()) + 'px'); // the phone bar sits right under the header
         var now = 0, line = parseFloat(getComputedStyle(heads[0]).scrollMarginTop)
             + (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 20; // WordPress pads for its admin bar
         heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < line) now = i; });
