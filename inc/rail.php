@@ -8,18 +8,17 @@ add_action('wp_footer', function () {
 <script>
 (function () {
     var box = document.querySelector('.lbx-profile'), side = box && box.querySelector(':scope > aside');
-    // The site header only becomes fixed once the page scrolls
     function headerBottom() {
-        var fixed = document.querySelector('.wp-block-kadence-header .item-is-fixed'), admin = document.getElementById('wpadminbar');
+        var admin = document.getElementById('wpadminbar');
         var bars = [].filter.call(document.querySelectorAll('.wp-block-kadence-header .kb-header-container'), function (e) { return e.offsetHeight; });
-        return fixed ? fixed.getBoundingClientRect().bottom : (bars[0] ? bars[0].offsetHeight : 0) + (admin ? admin.offsetHeight : 0);
+        return (bars[0] ? bars[0].offsetHeight : 0) + (admin ? admin.offsetHeight : 0);
     }
     function pin() {
         var photo = side.querySelector('.lbx-media');
         side.style.top = side.style.maxHeight = photo.style.width = '';
         side.classList.remove('is-compact');
         if (innerWidth < 601) return;
-        var top = box.getBoundingClientRect().top + scrollY, under = headerBottom() + 16;
+        var under = headerBottom() + 16;
         function excess() { return under + side.offsetHeight + 16 - innerHeight; }
         // The photo always stays in view: it shrinks to fit, moves beside the name if it would get too small,
         // and only then does the column scroll by itself
@@ -29,9 +28,17 @@ add_action('wp_footer', function () {
             else side.classList.add('is-compact');
         }
         if (excess() > 0) side.style.maxHeight = innerHeight - under - 16 + 'px';
-        side.style.top = Math.max(under, Math.min(top, innerHeight - side.offsetHeight - 16)) + 'px';
+        side.style.top = under + 'px';
     }
-    if (side) { addEventListener('load', pin); addEventListener('resize', pin); pin(); }
+    if (side) {
+        addEventListener('load', pin); addEventListener('resize', pin); pin();
+        // The site header gets lower once it sticks
+        addEventListener('scroll', function stuck() {
+            if (!document.querySelector('.wp-block-kadence-header .item-is-fixed')) return;
+            removeEventListener('scroll', stuck);
+            pin();
+        }, { passive: true });
+    }
     var heads = document.querySelectorAll('.lbx-main h2');
     if (heads.length < 3) return;
     var nav = document.createElement('nav'), links = [];

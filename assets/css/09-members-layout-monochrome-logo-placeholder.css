@@ -95,35 +95,29 @@
     color: var(--global-palette3, #16241B);
 }
 
-/* Social links styled as clean buttons matching the lab's sharp/outlined aesthetic */
+/* Profile links: plain text, so the photo and name lead; the padding keeps them easy to tap */
 .lbx-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 10px;
+    gap: 0 16px;
+    margin-top: 4px;
 }
 
 .lbx-links .lbx-link-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px 12px;
-    border: 1px solid var(--global-palette3, #2D3B31);
-    border-radius: 0;
-    background: transparent;
+    padding: 7px 0;
     color: var(--global-palette3, #16241B);
     font-size: 0.85rem;
-    font-weight: 600;
-    line-height: 1.2;
-    text-decoration: none;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    font-weight: 500;
+    line-height: 1.3;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
 }
 
 .lbx-links .lbx-link-btn:hover,
 .lbx-links .lbx-link-btn:focus-visible {
-    background: var(--global-palette1, #0B5A22);
-    border-color: var(--global-palette1, #0B5A22);
-    color: var(--global-palette9, #FFFFFF);
+    color: var(--global-palette1, #0B5A22);
+    text-decoration-thickness: 2px;
 }
 
 .lbx-main {
