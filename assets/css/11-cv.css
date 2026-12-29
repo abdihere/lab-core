@@ -3,6 +3,10 @@
 .single-members .lbx-entry strong a { color: var(--global-palette3, #16241B); text-decoration: underline; text-underline-offset: 3px; }
 .single-members .lbx-entry strong a:hover { color: var(--global-palette1, #0B5A22); }
 
+/* Older publications, folded */
+.lbx-more summary { width: fit-content; margin-bottom: 16px; padding: 8px 0; cursor: pointer; font-weight: 600; color: var(--global-palette1, #0B5A22); }
+.lbx-more[open] summary span:first-child, .lbx-more:not([open]) summary span:last-child { display: none; }
+
 /* Sidebar stays in view while the CV scrolls */
 @media (min-width: 601px) {
     .lbx-profile > aside { position: sticky; top: 195px; align-self: start; }

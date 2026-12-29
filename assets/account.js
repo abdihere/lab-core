@@ -5,13 +5,8 @@
     const fields = form.querySelector('.lab-fields');
     let dirty = false;
 
-    let nextRow = Date.now();
     function addRow() {
         const row = fields.querySelector('template').content.firstElementChild.cloneNode(true);
-        const index = nextRow++;
-        row.querySelectorAll('[name]').forEach(input => {
-            input.name = input.name.replace('__i__', index);
-        });
         fields.querySelector('.lab-rows').append(row);
         row.querySelector('input').required = true;
         row.querySelector('input').focus();
@@ -188,7 +183,13 @@
         }
     });
     fields.addEventListener('input', () => { dirty = true; });
-    form.addEventListener('submit', () => { dirty = false; });
+    form.addEventListener('submit', () => {
+        dirty = false;
+        if (!form.elements.lab_entries) return;
+        const rows = [...fields.querySelectorAll('.lab-rows .lab-entry')].map(row =>
+            Object.fromEntries([...row.querySelectorAll('[data-k]')].map(input => [input.dataset.k, input.value])));
+        form.elements.lab_entries.value = JSON.stringify({ [form.elements.section.value]: rows });
+    });
     function discard() {
         return !dirty || window.confirm('Discard your changes?');
     }

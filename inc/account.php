@@ -151,9 +151,9 @@ function lab_editor($id, $profile) {
         if (!$entries && $meta($key) !== '') {
             $html .= lab_field($key, 'Previous text', lab_plain($meta($key)), 'Adding entries replaces this text.', 4);
         }
-        $html .= '<div class="lab-rows">';
-        foreach ($entries as $i => $entry) $html .= lab_entry_row($key, $i, $entry);
-        $html .= '</div><template>' . lab_entry_row($key, '__i__') . '</template>'
+        $html .= '<input type="hidden" name="lab_entries"><div class="lab-rows">';
+        foreach ($entries as $entry) $html .= lab_entry_row($key, $entry);
+        $html .= '</div><template>' . lab_entry_row($key) . '</template>'
             . '<button type="button" class="lab-add">Add entry</button></template>';
     }
     return $html . '<template id="lab-import" data-title="Import CV" data-submit="Import">' . lab_import_field() . '</template>';
@@ -198,8 +198,8 @@ function lab_save_section($id, $section) {
         }
     }
     if (isset(LAB_ENTRY_SECTIONS[$section])) {
-        $rows = wp_unslash($_POST['lab_entries'][$section] ?? []);
-        if (!is_array($rows)) return false;
+        $rows = lab_posted_entries()[$section] ?? null;
+        if ($rows === null) return false;
         $list = lab_clean_entries($rows);
         if (count($rows) !== count($list)) return false;
         update_post_meta($id, "member_entries_$section", wp_slash($list));

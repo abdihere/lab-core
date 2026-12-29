@@ -55,6 +55,8 @@ the photo smaller on short screens.
 ## CV entries
 - Stored in post meta `member_entries_<section>`.
 - A section with entries replaces its old text box on the public page.
+- Both editors send entries as one JSON field, so long lists are safe from PHP's `max_input_vars` limit. wp-admin sends only the sections that were edited.
+- Member pages show the newest 10 publications, with a button for the rest. Books and book chapters have their own section.
 - Admins can import JSON from the member edit screen.
 
 ## Certificates
