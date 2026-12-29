@@ -65,3 +65,32 @@ add_action('wp', function () {
         echo '<div class="lab-header">' . do_blocks('<!-- wp:block {"ref":1275} /-->') . '</div>';
     });
 });
+
+// Search is off, so Kadence's empty-page text must not suggest it.
+add_filter('gettext_kadence', function ($translation, $text) {
+    return str_ends_with($text, 'Perhaps searching can help.') ? 'Nothing has been published here yet.' : $translation;
+}, 10, 2);
+
+// Title, text and image that Telegram, LinkedIn and search engines show for a link.
+add_action('wp_head', function () {
+    if (is_404()) return;
+    $id = is_singular() ? get_queried_object_id() : 0;
+    $text = '';
+    if (is_singular('members')) {
+        $text = lab_p_meta($id, 'bio') ?: lab_p_meta($id, 'position');
+    } elseif (is_singular('workshop')) {
+        $text = lab_ws_text($id, 'about');
+    } elseif ($id && preg_match_all('~<p[^>]*>(.+?)</p>~s', get_post_field('post_content', $id), $found)) {
+        $text = $found[1][0];
+    }
+    $text = wp_trim_words(strip_shortcodes(wp_strip_all_tags(str_replace('<', ' <', $text))), 30) ?: get_bloginfo('description') ?: get_bloginfo('name');
+    $image = wp_get_attachment_image_url(($id ? get_post_thumbnail_id($id) : 0) ?: get_theme_mod('custom_logo'), 'large');
+    $url = $id ? get_permalink($id) : (is_post_type_archive() ? get_post_type_archive_link(get_query_var('post_type')) : '');
+
+    printf('<meta name="description" content="%s">' . "\n", esc_attr($text));
+    $tags = ['type' => 'website', 'site_name' => get_bloginfo('name'), 'title' => wp_get_document_title(),
+        'description' => $text, 'image' => $image, 'url' => $url];
+    foreach (array_filter($tags) as $name => $value) {
+        printf('<meta property="og:%s" content="%s">' . "\n", $name, esc_attr($value));
+    }
+}, 5);

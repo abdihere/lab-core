@@ -65,6 +65,10 @@ QR codes contain the full address, so never move or rename an uploaded certifica
 - A synced pattern titled `404` is used for missing pages.
 - The photo placeholder is a file in `wp-content/uploads`.
 
+## Link previews
+`inc/site.php` prints the description and Open Graph tags. The text comes from the page itself and the image is
+its featured image, or the site logo.
+
 ## Daily work
 Commit, `git push`, `./deploy.sh`. Deleted or renamed files must also be
 removed from the server by hand.

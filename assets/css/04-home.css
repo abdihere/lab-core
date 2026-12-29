@@ -14,3 +14,11 @@
     }
 }
 
+/* The intro sits in a column with no side padding */
+@media (min-width: 768px) {
+    .home #about > .kt-inside-inner-col > .wp-block-kadence-advancedheading { padding-left: 24px; padding-right: 24px; }
+}
+/* Same corners as the photos further down the page */
+.home .kb-slide-item .kb-gal-image-radius,
+.home .kb-slide-item .kb-gal-image-radius img { border-radius: 10px !important; }
+.home .wp-block-kadence-advanced-form .kb-adv-form-field .kb-adv-form-label { color: var(--global-palette4); }

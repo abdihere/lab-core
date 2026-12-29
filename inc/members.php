@@ -318,7 +318,8 @@ function lab_profile_html( $id, $editing = false ) {
 		$main .= '<details class="lab-missing"><summary>Add a section</summary><div class="lab-tools">' . $missing . '</div></details>';
 	}
 
-	$main .= '<p class="lbx-updated">Last updated: ' . esc_html( get_the_modified_date( 'j F Y', $id ) ) . '</p>';
+	$main .= $main === '' ? '<p>No details have been added yet.</p>'
+		: '<p class="lbx-updated">Last updated: ' . esc_html( get_the_modified_date( 'j F Y', $id ) ) . '</p>';
 
 	return '<div class="lbx-profile"><aside>' . $side . '</aside><div class="lbx-main">' . $main . '</div></div>';
 }
@@ -326,7 +327,7 @@ function lab_profile_html( $id, $editing = false ) {
 /* ---------- Shortcode: [lab_members] ---------- */
 add_shortcode( 'lab_members', function () {
 	$titles = array(
-		'pi' => 'Principal Investigator', 'postdoc' => 'Postdoctoral Researchers', 'phd' => 'PhD Students',
+		'pi' => 'Principal Investigators', 'postdoc' => 'Postdoctoral Researchers', 'phd' => 'PhD Students',
 		'master' => 'MSc. Students', 'research-assistant' => 'Research Assistants', 'trainee' => 'Trainees',
 		'other' => 'Members', 'alumni' => 'Alumni',
 	);
@@ -366,9 +367,7 @@ add_shortcode( 'lab_members', function () {
 
 			$lines = '';
 			foreach ( array( 'name' => $name, 'title' => $title_text, 'date' => $date ) as $cls => $text ) {
-				$extra = $cls === 'name' ? ' lbx-no-break' : '';
-				$lines .= '<span class="lbx-line lbx-' . esc_attr( $cls ) . $extra . '" title="' . esc_attr( $text ) . '">'
-					. ( $text !== '' ? esc_html( $text ) : '&nbsp;' ) . '</span>';
+				if ( $text !== '' ) $lines .= '<span class="lbx-line lbx-' . esc_attr( $cls ) . '">' . esc_html( $text ) . '</span>';
 			}
 
 			$card  = lab_p_photo( $id ) . '<span class="lbx-lines">' . $lines . '</span>';

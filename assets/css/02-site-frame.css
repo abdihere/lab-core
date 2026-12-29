@@ -15,4 +15,7 @@
     padding: 6px;
 }
 [id] { scroll-margin-top: 90px; }
-
+/* Archive and workshop titles use the size set on the Home and Members titles,
+   capped on phones so "Electrophysiology" stays on one line */
+.archive .page-title,
+.single-workshop .entry-title { font-size: min(var(--global-kb-font-size-xl), 8.4vw); line-height: 1.2; }
