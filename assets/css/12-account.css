@@ -49,6 +49,10 @@ button.lab-edit, button.lab-edit:hover, #lab-editor button[type="button"], #lab-
 .lbx-main h2 button.lab-edit { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0 4px 8px; border: 0; }
 .lbx-main h2 button.lab-edit:hover { background: transparent; color: var(--ink); text-decoration: underline; }
 .lab-edit svg { width: 14px; height: 14px; }
+/* Closing a popup returns focus to its button, and the theme paints focused buttons like hovered ones */
+button.lab-edit:focus:not(:hover), .lbx-main h2 button.lab-edit:focus:not(:hover), .lab-bar button.lab-edit:focus:not(:hover) { background: transparent; color: var(--green); }
+.lab-bar button.lab-edit:focus:not(:hover) { color: var(--ink); }
+.lab-edit:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .lab-missing .lab-edit::before { content: "+ "; }
 .lab-tools { margin-top: 14px; gap: 8px; }
 .lab-box summary, .lab-missing summary { color: var(--green); font-weight: 600; cursor: pointer; }
