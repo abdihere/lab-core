@@ -34,24 +34,32 @@
         context.fillRect(0, 0, canvas.width, canvas.height);
         context.drawImage(img, crop.x - width / 2, crop.y - height / 2, width, height, 0, 0, canvas.width, canvas.height);
     }
+    function showCrop(show, error = '') {
+        fields.querySelector('.lab-crop').hidden = !show;
+        fields.querySelector('.lab-photo').classList.toggle('is-cropping', show);
+        fields.querySelector('.lab-photo-error').textContent = error;
+    }
+    function closeCrop(error) {
+        openCrop.latest = crop = null;
+        form.elements.photo.value = '';
+        showCrop(false, error);
+    }
     function openCrop(src) {
         const box = fields.querySelector('.lab-crop');
-        const input = form.elements.photo;
         const img = new Image();
         crop = null;
         pointers.clear();
-        box.hidden = true;
-        input.setCustomValidity('');
         openCrop.latest = img;
         img.onload = () => {
             if (openCrop.latest !== img || !box.isConnected) return;
             crop = { img, canvas: box.querySelector('canvas'), zoom: 1, x: img.naturalWidth / 2, y: 0 };
-            box.querySelector('[type=range]').value = 1;
-            box.hidden = false;
-            drawCrop();
+            if (form.elements.remove_photo) form.elements.remove_photo.checked = false;
+            showCrop(true);
+            zoomCrop(1);
+            box.scrollIntoView({ block: 'nearest' });
         };
         img.onerror = () => {
-            if (openCrop.latest === img) input.setCustomValidity('This photo cannot be opened. Choose a JPG, PNG or WebP file.');
+            if (openCrop.latest === img) closeCrop('This photo cannot be opened. Choose a JPG, PNG or WebP file.');
         };
         img.src = src;
     }
@@ -62,19 +70,44 @@
         dirty = true;
         drawCrop();
     }
+    // The point at (fx, fy), as parts of the frame, stays where it is
+    function zoomCrop(zoom, fx = .5, fy = .5) {
+        const before = crop.width || 0;
+        crop.zoom = Math.min(4, Math.max(1, zoom));
+        const width = Math.min(crop.img.naturalWidth, crop.img.naturalHeight * 4 / 5) / crop.zoom;
+        if (before) {
+            crop.x += (fx - .5) * (before - width);
+            crop.y += (fy - .5) * (before - width) * 5 / 4;
+        }
+        drawCrop();
+        const box = fields.querySelector('.lab-crop');
+        box.querySelector('[type=range]').value = crop.zoom;
+        box.querySelector('[data-zoom="0.8"]').disabled = crop.zoom === 1;
+        box.querySelector('[data-zoom="1.25"]').disabled = crop.zoom === 4;
+        // A photo that already has the frame's shape has nowhere to go until it is zoomed
+        const fixed = crop.zoom === 1 && Math.abs(crop.img.naturalWidth * 5 / 4 - crop.img.naturalHeight) < crop.img.naturalHeight / 50;
+        const hint = fixed ? 'Zoom in, then drag the photo to move it.' : 'Drag the photo to move it.';
+        const text = box.querySelector('p');
+        if (text.textContent !== hint) text.textContent = hint;
+    }
     fields.addEventListener('change', event => {
         if (event.target.name !== 'photo') return;
         const file = event.target.files[0];
-        if (file) return openCrop(URL.createObjectURL(file));
-        openCrop.latest = crop = null;
-        event.target.setCustomValidity('');
-        fields.querySelector('.lab-crop').hidden = true;
+        if (file) openCrop(URL.createObjectURL(file));
+        else closeCrop();
     });
     fields.addEventListener('input', event => {
-        if (!crop || event.target.type !== 'range') return;
-        crop.zoom = Number(event.target.value);
-        drawCrop();
+        if (crop && event.target.type === 'range') zoomCrop(Number(event.target.value));
     });
+    fields.addEventListener('wheel', event => {
+        if (!crop || event.target !== crop.canvas) return;
+        event.preventDefault();
+        dirty = true;
+        const frame = crop.canvas.getBoundingClientRect();
+        const lines = event.deltaMode ? 30 : 1; // Firefox counts lines, not pixels
+        zoomCrop(crop.zoom * Math.exp(-event.deltaY * lines * .002),
+            (event.clientX - frame.left) / frame.width, (event.clientY - frame.top) / frame.height);
+    }, { passive: false });
     fields.addEventListener('pointerdown', event => {
         if (!crop || event.target !== crop.canvas) return;
         crop.canvas.setPointerCapture(event.pointerId);
@@ -88,8 +121,9 @@
         pointers.set(event.pointerId, to);
         if (other) { // two fingers: pinch to zoom
             const distance = point => Math.hypot(point[0] - other[0], point[1] - other[1]) || 1;
-            crop.zoom = Math.min(4, Math.max(1, crop.zoom * distance(to) / distance(from)));
-            fields.querySelector('.lab-crop [type=range]').value = crop.zoom;
+            const frame = crop.canvas.getBoundingClientRect();
+            zoomCrop(crop.zoom * distance(to) / distance(from),
+                ((to[0] + other[0]) / 2 - frame.left) / frame.width, ((to[1] + other[1]) / 2 - frame.top) / frame.height);
         }
         const share = other ? 2 : 1;
         moveCrop((to[0] - from[0]) / share, (to[1] - from[1]) / share);
@@ -97,14 +131,16 @@
     ['pointerup', 'pointercancel'].forEach(type => fields.addEventListener(type, event => pointers.delete(event.pointerId)));
     fields.addEventListener('keydown', event => {
         const step = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[event.key];
-        if (!crop || !step || event.target !== crop.canvas) return;
+        const zoom = { '+': 1.25, '=': 1.25, '-': .8 }[event.key];
+        if (!crop || !(step || zoom) || event.target !== crop.canvas || event.ctrlKey || event.metaKey) return;
         event.preventDefault();
-        moveCrop(...step);
+        dirty = true;
+        if (step) moveCrop(...step);
+        else zoomCrop(crop.zoom * zoom);
     });
     form.addEventListener('submit', event => {
         const input = form.elements.photo;
-        // Ticking Remove wins over adjusting the current photo
-        if (!crop || crop.done || (!input.files.length && form.elements.remove_photo?.checked)) return;
+        if (!crop || crop.done) return;
         event.preventDefault();
         if (crop.saving) return; // a second tap while the picture is prepared
         crop.saving = true;
@@ -136,9 +172,14 @@
 
     fields.addEventListener('click', event => {
         if (event.target.matches('.lab-add')) addRow();
-        if (event.target.matches('.lab-adjust')) {
-            form.elements.photo.value = '';
-            openCrop(event.target.dataset.src);
+        if (event.target.matches('.lab-adjust')) openCrop(event.target.dataset.src);
+        if (event.target.matches('[data-zoom]')) {
+            dirty = true;
+            zoomCrop(crop.zoom * Number(event.target.dataset.zoom));
+        }
+        if (event.target.matches('.lab-undo')) {
+            closeCrop();
+            form.elements.photo.focus();
         }
         if (event.target.matches('.lab-remove')) {
             event.target.closest('.lab-entry').remove();

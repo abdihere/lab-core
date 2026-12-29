@@ -251,8 +251,6 @@ a.lbx-card:hover {
         gap: 12px;
     }
 
-    .lbx-card .lbx-media { aspect-ratio: 1; }
-
     .lbx-lines {
         padding: 8px;
     }
