@@ -9,11 +9,11 @@ add_action('wp_footer', function () {
 (function () {
     var box = document.querySelector('.lbx-profile'), side = box && box.querySelector(':scope > aside');
     function pin() {
-        side.style.top = side.style.position = '';
-        if (innerWidth < 769) return;
+        side.style.top = '';
+        if (innerWidth < 601) return;
         var top = box.getBoundingClientRect().top + scrollY;
-        if (top + side.offsetHeight > innerHeight) side.style.position = 'static'; // screen too short to pin
-        else side.style.top = top + 'px';
+        // A column taller than the screen scrolls up to its last line, then stays
+        side.style.top = Math.min(top, innerHeight - side.offsetHeight - 16) + 'px';
     }
     if (side) { addEventListener('load', pin); addEventListener('resize', pin); pin(); }
     var heads = document.querySelectorAll('.lbx-main h2');

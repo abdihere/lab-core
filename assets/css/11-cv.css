@@ -4,7 +4,7 @@
 .single-members .lbx-entry strong a:hover { color: var(--global-palette1, #0B5A22); }
 
 /* Sidebar stays in view while the CV scrolls */
-@media (min-width: 769px) {
+@media (min-width: 601px) {
     .lbx-profile > aside { position: sticky; top: 195px; align-self: start; }
 }
 
