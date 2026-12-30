@@ -8,9 +8,6 @@ if ( defined( 'LAB_MEMBERS_LOGIC' ) ) {
 }
 define( 'LAB_MEMBERS_LOGIC', true );
 
-define( 'LAB_LOGO_PLACEHOLDER_URL', content_url( 'uploads/2026/12/cropped-brain-stimulation-lab-favicon-clean-high-resolution-300x219.png' ) );
-
-
 function lab_members_role_options() {
 	return array(
 		''                   => '— No Role —',
@@ -103,8 +100,9 @@ function lab_p_date_range( $id ) {
 }
 
 function lab_p_placeholder() {
+	$url = wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' );
 	return '<div class="lbx-media lbx-empty" aria-hidden="true">'
-		. '<img src="' . esc_url( LAB_LOGO_PLACEHOLDER_URL ) . '" alt="" loading="lazy" decoding="async">'
+		. ( $url ? '<img src="' . esc_url( $url ) . '" alt="" loading="lazy" decoding="async">' : '' )
 		. '</div>';
 }
 

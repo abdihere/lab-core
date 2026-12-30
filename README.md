@@ -3,26 +3,34 @@
 WordPress plugin (`lab-core`) for a research lab website: content types, roles,
 member CV pages, member admin and styling.
 
-## Set up from scratch
-The repo holds code only. To restore an existing site you also need a backup of
-the **database** and **wp-content/uploads** (pages, members, menus, synced
-patterns, Customizer and plugin settings).
+## New lab site
+1. Install WordPress and the **Kadence** theme, and activate it.
+2. Install and activate **Kadence Blocks** and **Advanced Custom Fields**. Lab Core can't be activated without them.
+3. On GitHub, choose **Code > Download ZIP**. Upload it in Plugins > Add Plugin > Upload Plugin, and activate **Lab Core**.
+4. Open **Appearance > Lab setup** and press the button. It creates the home and Members pages, header, footer, menu, contact form,
+   404 page, colors and fonts. It only adds what is missing, so it is safe to run again.
+5. Follow the rest of the list on that page: lab name, logo, Magic Login and WP Mail SMTP.
+6. Replace the sample text and photos on the home page, and the links in the Socials and Footer patterns.
 
-1. Install WordPress and restore the backup, if you have one.
-2. Install the Kadence theme.
-3. Install plugins: Advanced Custom Fields, Kadence Blocks, Kadence Security,
-   LiteSpeed Cache, Magic Login, WP Mail SMTP.
-4. Create an FTP account limited to `wp-content/plugins/lab-core`.
-5. Clone this repo and create `.env` (never commit it):
+Members, photos, workshops, users and the 404 animation are not part of the setup. The starter content is in `assets/setup/site.json`,
+taken from the lab's site on 29 December 2026. Later changes made in wp-admin are not added to it by themselves.
+
+## Restore this site
+Needs a backup of the **database** and **wp-content/uploads**; the repo holds code only.
+
+1. Install WordPress and restore the backup.
+2. Install the Kadence theme and these plugins: Advanced Custom Fields, Kadence Blocks, Kadence Security, LiteSpeed Cache, Magic Login, WP Mail SMTP.
+3. Create an FTP account limited to `wp-content/plugins/lab-core`.
+4. Clone this repo and create `.env` (never commit it):
 
        FTP_HOST='server name matching the FTP certificate'
        FTP_USER='user@example.org'
        LFTP_PASSWORD='password'
        SITE_URL='https://example.org'
 
-6. Run `./deploy.sh` (needs `bash`, `php`, `lftp`, `curl`).
-7. Activate **Lab Core**, then save Settings > Permalinks.
-8. Configure WP Mail SMTP, Magic Login, LiteSpeed and security settings.
+5. Run `./deploy.sh` (needs `bash`, `php`, `lftp`, `curl`).
+6. Activate **Lab Core**, then save Settings > Permalinks.
+7. Configure WP Mail SMTP, Magic Login, LiteSpeed and security settings.
 
 ## Emails and privacy
 - A member's login email is private and lives on their user account.
@@ -68,10 +76,9 @@ Made with [certqr](https://github.com/abdihere/certificate-qr-generator); this p
 
 QR codes contain the full address, so never move or rename an uploaded certificate folder.
 
-## Database-specific values
-- `inc/site.php` uses synced pattern IDs 1263 (header) and 1275 (footer).
-- A synced pattern titled `404` is used for missing pages.
-- The photo placeholder is a file in `wp-content/uploads`.
+## Header, footer and 404
+Synced patterns titled `Header`, `Footer` and `404` (Appearance > Patterns) are used by title, so don't rename them.
+Members without a photo show the site logo, faded.
 
 ## Styling
 Where to change what, all in **Appearance > Customize**:
@@ -86,13 +93,6 @@ The first page load after this version is deployed moves the layout, title and s
 settings, once per site. The earlier Kadence settings are kept in the option `lab_design_before`.
 
 Lab design and Kadence settings are both theme settings, so Kadence's **Customize > Import/Export** file holds them all.
-
-## Copying the design to another lab site
-Not finished. The settings file above carries colors, fonts and Lab design. Still missing:
-- The header, footer, 404 and social patterns, both menus, the home and Members pages and the contact form have to be moved by hand.
-- `inc/site.php` finds the header and footer by this site's pattern IDs.
-- The photo placeholder is this lab's logo file.
-- Workshop fees are always in toman.
 
 ## Workshops list
 `/workshops/` is drawn by `inc/workshops.php`: upcoming workshops as cards by date, then past ones. A card shows the
@@ -112,7 +112,7 @@ removed from the server by hand.
 2. **Workshops:** built. Left: a real registration, cancellation and certificate on the live site. Later: workshops with several sessions.
 3. **Publications page:** planned.
 4. **News and photo gallery:** planned, along with their menu links.
-5. **Site setup for another lab:** planned, see Copying the design to another lab site.
+5. **Setup for another lab:** built, tested on a blank test site. Left: try it on real hosting. Workshop fees are always in toman.
 6. **Home page:** partly built. Left: latest workshops, news and publications.
 7. **Before launch:** content fixes, privacy page, contact form test.
 8. **Move from the subdomain to the main domain:** planned, see below.
