@@ -4,7 +4,7 @@ body.error404 #inner-wrap {
     flex-direction: column;
     justify-content: center;
 }
-.lab-404 { padding: 16px !important; }
+.lab-404 { padding: 16px; text-align: center; }
 .lab-404 dotlottie-player {
     display: block;
     width: 100%;
@@ -17,7 +17,7 @@ body.error404 #inner-wrap {
 }
 
 @media (max-width: 767px) {
-    .lab-404 { padding: 8px !important; }
+    .lab-404 { padding: 8px; }
     .lab-404 dotlottie-player { max-width: 360px; }
     .lab-404 .wp-block-kadence-advancedheading {
         padding: 0 8px;

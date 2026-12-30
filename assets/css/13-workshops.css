@@ -1,7 +1,7 @@
 /* ========== WORKSHOPS (list and single page) ========== */
 .lab-workshop {
     --ink: var(--global-palette3); --green: var(--global-palette1); --rule: var(--global-palette6);
-    max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; color: var(--ink);
+    max-width: var(--lab-workshop-width); margin: 0 auto; padding: 32px 24px 64px; color: var(--ink);
 }
 .lab-ws-page { padding: 26px 18px 58px; } /* the theme adds 6px around single pages */
 .lab-workshop p { margin: 0; }
@@ -11,7 +11,7 @@
 .lab-ws-list h1 { text-align: center; }
 .lab-workshop h2 {
     margin: 40px 0 20px; padding-bottom: 8px; border-bottom: 2px solid; color: var(--green);
-    font-size: 1.2rem; line-height: 1.3; letter-spacing: .04em;
+    font-size: var(--lab-heading); line-height: 1.3; letter-spacing: .04em;
 }
 /* Pictures are never cropped, because most are posters with text up to the edges */
 .lab-ws-photo { display: flex; align-items: center; justify-content: center; min-height: 180px; background: var(--global-palette7); }
@@ -20,7 +20,7 @@
 
 .lab-ws-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 24px; }
 /* Shared rows keep the text of neighbouring cards level, whatever shape their pictures have */
-.lab-ws-card { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; border: 1px solid var(--ink); background: var(--global-palette9); }
+.lab-ws-card { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; border: 1px solid var(--ink); border-radius: var(--lab-corner); overflow: hidden; background: var(--global-palette9); }
 .lab-ws-card .lab-ws-photo { border-bottom: 1px solid var(--ink); }
 .lab-ws-text { display: flex; flex-direction: column; gap: 10px; padding: 20px; }
 .lab-ws-text h3 { margin: 0; font-size: 1.3rem; line-height: 1.3; }
@@ -42,7 +42,7 @@
 .lab-ws-cols aside input[type="text"] { width: 100%; margin: 6px 0 14px; box-sizing: border-box; }
 .lab-ws-cols aside label, .lab-ws-note { font-size: .85rem; }
 .lab-ws-about { min-width: 0; margin-top: 28px; overflow-wrap: break-word; }
-.lab-ws-about .lab-ws-photo { min-height: 0; margin-bottom: 28px; border: 1px solid var(--ink); }
+.lab-ws-about .lab-ws-photo { min-height: 0; margin-bottom: 28px; border: 1px solid var(--ink); border-radius: var(--lab-corner); overflow: hidden; }
 @media (min-width: 600px) {
     .lab-ws-about .is-tall { float: inline-start; width: min(45%, 320px); margin: 0 0 20px; margin-inline-end: 32px; }
     .lab-ws-about .is-tall img { max-height: none; }

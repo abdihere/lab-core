@@ -1,12 +1,5 @@
 /* ========== MEMBER PROFILE PAGE (wrapper + entry-content) ========== */
-.single-members .entry-content-wrap,
-.single-members .entry,
-.single-members .content-bg {
-    box-shadow: none !important;
-}
-
 .single-members .entry-content {
-    max-width: 1100px;
     margin: 0 auto;
     padding: 32px 24px;
 }
@@ -14,9 +7,9 @@
 .single-members .entry-content h1,
 .single-members .entry-content h2,
 .single-members .entry-content p {
-    word-break: normal !important;
-    overflow-wrap: break-word !important;
-    hyphens: none !important;
+    word-break: normal;
+    overflow-wrap: break-word;
+    hyphens: none;
 }
 
 .single-members .entry-content ul { padding-left: 1.25rem; }

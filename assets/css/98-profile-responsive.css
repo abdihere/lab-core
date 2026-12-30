@@ -4,7 +4,7 @@
     .single-members .entry-content { padding: 20px 12px; }
 }
 @media (max-width: 600px) {
-    .lbx-profile { grid-template-columns: minmax(0, 1fr); }
+    .lbx-profile { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }
 @media (min-width: 601px) {
     .lbx-profile { grid-template-columns: 200px minmax(0, 1fr); gap: 24px; }
@@ -13,5 +13,5 @@
     .lbx-profile { grid-template-columns: 240px minmax(0, 1fr); gap: 40px; }
 }
 @media (min-width: 1025px) {
-    .lbx-profile { grid-template-columns: 310px minmax(0, 1fr); }
+    .lbx-profile { grid-template-columns: var(--lab-photo) minmax(0, 1fr); }
 }

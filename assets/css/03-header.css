@@ -2,30 +2,22 @@
 header .wp-block-site-logo,
 .lab-header .wp-block-site-logo {
     flex-shrink: 0;
-    width: 56px;
+    width: var(--lab-logo);
 }
 header .wp-block-site-logo img,
 .lab-header .wp-block-site-logo img {
-    width: 56px !important;
+    width: var(--lab-logo) !important;
     height: auto !important;
 }
 
-/* Title on exactly two lines (English pages) */
+/* The lab name breaks into lines at the width set in Lab design */
 html:not([lang^="fa"]) header .wp-block-site-title,
 html:not([lang^="fa"]) .lab-header .wp-block-site-title {
-    font-size: 0 !important;
-    line-height: 0;
-    margin: 0;
-    max-width: none;
-    flex-shrink: 0;
-}
-html:not([lang^="fa"]) header .wp-block-site-title::before,
-html:not([lang^="fa"]) .lab-header .wp-block-site-title::before {
-    content: "Brain Stimulation and\A Neuroplasticity Lab";
-    display: block;
-    white-space: pre;
-    font-size: 1rem;
+    font-size: 1rem !important;
     line-height: 1.35;
+    margin: 0;
+    max-width: var(--lab-title-width);
+    flex-shrink: 0;
 }
 
 /* Desktop menu: never wraps */
@@ -85,7 +77,7 @@ header .kt-svg-icon-wrap.kt-svg-style-stacked .kb-svg-icon-wrap,
 }
 @media (min-width: 1025px) {
     header .kt-svg-icon-wrap.kt-svg-style-stacked .kb-svg-icon-wrap,
-    .lab-header .kt-svg-icon-wrap.kt-svg-style-stacked .kb-svg-icon-wrap { width: 36px; height: 36px; font-size: 16px; }
+    .lab-header .kt-svg-icon-wrap.kt-svg-style-stacked .kb-svg-icon-wrap { width: var(--lab-icon); height: var(--lab-icon); font-size: calc(var(--lab-icon) * 4 / 9); }
 }
 
 /* WordPress admin bar on sideways phones and tablets: icons only, or it wraps onto the site header */

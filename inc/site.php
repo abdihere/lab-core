@@ -14,56 +14,39 @@ add_action('template_redirect', function () {
 }, 1);
 add_filter('get_search_form', '__return_empty_string');
 
+// A synced pattern (Appearance > Patterns) found by its title, so it works on any site
+function lab_pattern($title) {
+    $found = get_posts(['post_type' => 'wp_block', 'title' => $title, 'post_status' => 'publish', 'numberposts' => 1]);
+    return $found ? '<!-- wp:block {"ref":' . $found[0]->ID . '} /-->' : '';
+}
+
 // Show the "404" pattern on missing pages.
 add_action('template_redirect', function () {
     if (!is_404()) {
         return;
     }
-    $found = get_posts([
-        'post_type'   => 'wp_block',
-        'title'       => '404',
-        'post_status' => 'publish',
-        'numberposts' => 1,
-    ]);
-    if (!$found) {
+    $pattern = lab_pattern('404');
+    if (!$pattern) {
         return; // No pattern: keep Kadence's default page.
     }
     get_header();
-    echo '<div class="lab-404" style="text-align:center;padding:64px 24px">'
-        . do_blocks($found[0]->post_content)
+    echo '<div class="lab-404">'
+        . do_blocks($pattern)
         . '</div>';
     get_footer();
     exit;
 });
 
-add_filter('kadence_post_layout', function ($layout) {
-    $members = is_singular(['member', 'members'])
-        || is_post_type_archive(['member', 'members']);
-
-    if (!is_page() && !$members && !is_singular('workshop')) {
-        return $layout; // Leave news posts and other content alone.
-    }
-
-    $layout['title']       = 'hide';
-    $layout['layout']      = 'fullwidth';
-    $layout['boxed']       = 'boxed';
-    $layout['transparent'] = 'disable';
-    $layout['sidebar']     = 'disable';
-
-    return $layout;
-}, 20);
-
-// Replace Kadence's header and footer with synced patterns (IDs from this database).
+// Replace Kadence's header and footer with the synced patterns "Header" and "Footer", if they exist.
 add_action('wp', function () {
-    remove_action('kadence_header', 'Kadence\header_markup');
-    remove_action('kadence_footer', 'Kadence\footer_markup');
-
-    add_action('kadence_header', function () {
-        echo '<div class="lab-header">' . do_blocks('<!-- wp:block {"ref":1263} /-->') . '</div>';
-    });
-    add_action('kadence_footer', function () {
-        echo '<div class="lab-header">' . do_blocks('<!-- wp:block {"ref":1275} /-->') . '</div>';
-    });
+    foreach (['header' => 'Header', 'footer' => 'Footer'] as $part => $title) {
+        $pattern = lab_pattern($title);
+        if (!$pattern) continue;
+        remove_action("kadence_$part", "Kadence\\{$part}_markup");
+        add_action("kadence_$part", function () use ($pattern) {
+            echo '<div class="lab-header">' . do_blocks($pattern) . '</div>';
+        });
+    }
 });
 
 // Search is off, so Kadence's empty-page text must not suggest it.
