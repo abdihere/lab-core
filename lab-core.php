@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Lab Core
- * Description: Website for a research lab: member pages, workshops, accounts and design. After activating, open Appearance > Lab setup.
+ * Description: Website for a research lab: member pages, workshops, accounts and design. After activating, open Lab setup in the menu.
  * Requires at least: 6.5
  * Requires PHP: 8.1
  * Requires Plugins: advanced-custom-fields, kadence-blocks

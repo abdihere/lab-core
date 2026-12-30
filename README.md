@@ -7,7 +7,7 @@ member CV pages, member admin and styling.
 1. Install WordPress and the **Kadence** theme, and activate it.
 2. Install and activate **Kadence Blocks** and **Advanced Custom Fields**. Lab Core can't be activated without them.
 3. On GitHub, choose **Code > Download ZIP**. Upload it in Plugins > Add Plugin > Upload Plugin, and activate **Lab Core**.
-4. Open **Appearance > Lab setup** and press the button. It creates the home and Members pages, header, footer, menu, contact form,
+4. Open **Lab setup** in the wp-admin menu, below Certificates, and press the button. It creates the home and Members pages, header, footer, menu, contact form,
    404 page, colors and fonts. It only adds what is missing, so it is safe to run again.
 5. Follow the rest of the list on that page: lab name, logo, Magic Login and WP Mail SMTP.
 6. Replace the sample text and photos on the home page, and the links in the Socials and Footer patterns.

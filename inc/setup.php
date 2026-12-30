@@ -1,5 +1,5 @@
 <?php
-/* Lab: Appearance > Lab setup. Creates the pages, patterns, menu and settings of a new lab site from assets/setup/site.json.
+/* Lab: the Lab setup page. Creates the pages, patterns, menu and settings of a new lab site from assets/setup/site.json.
    It only adds what is missing and never changes what exists, so it is safe to run again. */
 defined('ABSPATH') || exit;
 
@@ -84,7 +84,7 @@ function lab_setup_run() {
 }
 
 add_action('admin_menu', function () {
-    add_theme_page('Lab setup', 'Lab setup', 'manage_options', 'lab-setup', 'lab_setup_page');
+    add_menu_page('Lab setup', 'Lab setup', 'manage_options', 'lab-setup', 'lab_setup_page', 'dashicons-admin-tools');
 });
 
 add_action('admin_post_lab_setup', function () {
@@ -93,7 +93,7 @@ add_action('admin_post_lab_setup', function () {
     $done = lab_setup_run();
     set_transient('lab_setup_result', is_wp_error($done) ? 'Setup stopped: ' . $done->get_error_message()
         : ($done ? "Setup finished: $done items created." : 'Nothing was missing, so nothing changed.'), 60);
-    wp_safe_redirect(admin_url('themes.php?page=lab-setup'));
+    wp_safe_redirect(admin_url('admin.php?page=lab-setup'));
     exit;
 });
 
