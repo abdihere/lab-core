@@ -8,7 +8,7 @@
     width: 100%;
     overflow: hidden;
     background: var(--global-palette8, #F4F6F5);
-    border-radius: 0;
+    border-radius: var(--lab-corner);
 }
 
 .lbx-media img {
@@ -41,13 +41,11 @@
 .lbx-profile .lbx-media {
     aspect-ratio: 4 / 5;
     border: 1px solid var(--global-palette3, #2D3B31);
-    border-radius: 0;
+    border-radius: var(--lab-corner);
 }
 
 .lbx-profile {
     display: grid;
-    grid-template-columns: 280px minmax(0, 1fr);
-    gap: 40px;
     align-items: start;
     text-align: left;
     position: relative;
@@ -78,8 +76,8 @@
 
 .single-members .entry-content .lbx-profile .lbx-name {
     margin: 0 0 8px 0;
-    font-size: 1.4rem;
-    line-height: 1.2;
+    font-size: var(--lab-name);
+    line-height: 1.25;
     font-weight: 700;
     color: var(--global-palette3, #16241B);
     white-space: normal;
@@ -130,14 +128,10 @@
 .lbx-list h2 {
     margin: 28px 0 14px;
     padding-bottom: 6px;
-    font-size: 1.2rem;
+    font-size: var(--lab-heading);
     letter-spacing: 0.04em;
     color: var(--global-palette1, #0B5A22);
     border-bottom: 2px solid var(--global-palette1, #0B5A22);
-}
-
-.lbx-main section {
-    margin-bottom: 4px;
 }
 
 .lbx-main section p {
@@ -155,7 +149,7 @@
 
 .lbx-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(var(--lab-card), 1fr));
     gap: 24px;
     align-items: stretch;
 }
@@ -165,7 +159,7 @@
     flex-direction: column;
     padding: 0;
     border: 1px solid var(--global-palette3, #2D3B31);
-    border-radius: 0;
+    border-radius: var(--lab-corner);
     background: var(--global-palette9, #FFFFFF);
     color: inherit;
     text-decoration: none;
@@ -193,7 +187,7 @@ a.lbx-card:hover {
     flex: 0 0 auto;
     aspect-ratio: 4 / 5;
     width: 100%;
-    border-radius: 0;
+    border-radius: var(--lab-corner);
 }
 
 .lbx-lines {
@@ -220,13 +214,6 @@ a.lbx-card:hover {
 .lbx-date {
     font-size: 0.88rem;
     color: var(--global-palette5, #4A5568);
-}
-
-@media (max-width: 600px) {
-    .lbx-profile {
-        grid-template-columns: 1fr;
-        gap: 24px;
-    }
 }
 
 @media (max-width: 600px) {
@@ -266,25 +253,15 @@ a.lbx-card:hover {
 
     .lbx-main h2,
     .lbx-list h2 {
-        font-size: 1.1rem;
+        font-size: calc(var(--lab-heading) * 11 / 12);
         margin: 22px 0 12px;
     }
 }
 
 
-/* Keep the full name on one line without breaking at hyphens */
-.single-members .entry-content .lbx-profile .lbx-name {
-    margin: 0 0 8px 0;
-    font-size: 1.25rem !important;
-    line-height: 1.25 !important;
-    font-weight: 700;
-    color: var(--global-palette3, #16241B);
-    white-space: normal;
-}
-
 /* More breathing room between CV sections */
 .lbx-main section {
-    margin-bottom: 28px;
+    margin-bottom: var(--lab-section-gap);
 }
 
 .lbx-main section:first-child h2 {

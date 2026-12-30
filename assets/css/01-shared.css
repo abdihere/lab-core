@@ -1,7 +1,7 @@
 /* ========== SHARED ========== */
-:root { --lab-gutter: 32px; }
+:root { --lab-gutter: var(--lab-gutter-wide); }
 
 @media (max-width: 767px) {
-    :root { --lab-gutter: 12px; }
+    :root { --lab-gutter: var(--lab-gutter-phone); }
 }
 

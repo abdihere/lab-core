@@ -29,29 +29,12 @@ add_action('template_redirect', function () {
         return; // No pattern: keep Kadence's default page.
     }
     get_header();
-    echo '<div class="lab-404" style="text-align:center;padding:64px 24px">'
+    echo '<div class="lab-404">'
         . do_blocks($found[0]->post_content)
         . '</div>';
     get_footer();
     exit;
 });
-
-add_filter('kadence_post_layout', function ($layout) {
-    $members = is_singular(['member', 'members'])
-        || is_post_type_archive(['member', 'members']);
-
-    if (!is_page() && !$members && !is_singular('workshop')) {
-        return $layout; // Leave news posts and other content alone.
-    }
-
-    $layout['title']       = 'hide';
-    $layout['layout']      = 'fullwidth';
-    $layout['boxed']       = 'boxed';
-    $layout['transparent'] = 'disable';
-    $layout['sidebar']     = 'disable';
-
-    return $layout;
-}, 20);
 
 // Replace Kadence's header and footer with synced patterns (IDs from this database).
 add_action('wp', function () {

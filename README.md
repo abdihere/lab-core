@@ -73,6 +73,27 @@ QR codes contain the full address, so never move or rename an uploaded certifica
 - A synced pattern titled `404` is used for missing pages.
 - The photo placeholder is a file in `wp-content/uploads`.
 
+## Styling
+Where to change what, all in **Appearance > Customize**:
+- **Colors, fonts, buttons, page layout, titles and shadows:** Kadence's own sections. Main button colors follow the palette.
+- **Lab design:** header sizes, page margins and widths, photo and card sizes, section headings, corners. Defined in `inc/design.php` and used in the CSS as `--lab-*`.
+- **Lab name in the header:** Site Identity > Site Title.
+- **Anything else:** Additional CSS. It loads after the plugin's CSS, so it wins over a rule with the same selector.
+
+The home page, header, footer and 404 page are edited in the block editor.
+
+The first page load after this version is deployed moves the layout, title and shadow settings that the plugin used to force into Kadence's
+settings, once per site. The earlier Kadence settings are kept in the option `lab_design_before`.
+
+Lab design and Kadence settings are both theme settings, so Kadence's **Customize > Import/Export** file holds them all.
+
+## Copying the design to another lab site
+Not finished. The settings file above carries colors, fonts and Lab design. Still missing:
+- The header, footer, 404 and social patterns, both menus, the home and Members pages and the contact form have to be moved by hand.
+- `inc/site.php` finds the header and footer by this site's pattern IDs.
+- The photo placeholder is this lab's logo file.
+- Workshop fees are always in toman.
+
 ## Workshops list
 `/workshops/` is drawn by `inc/workshops.php`: upcoming workshops as cards by date, then past ones. A card shows the
 featured image, or the date if there is none. Pictures are never cropped, because most are upright posters. On the workshop
@@ -91,10 +112,11 @@ removed from the server by hand.
 2. **Workshops:** built. Left: a real registration, cancellation and certificate on the live site. Later: workshops with several sessions.
 3. **Publications page:** planned.
 4. **News and photo gallery:** planned, along with their menu links.
-5. **Home page:** partly built. Left: latest workshops, news and publications.
-6. **Before launch:** content fixes, privacy page, contact form test.
-7. **Move from the subdomain to the main domain:** planned, see below.
-8. **After launch:** Telegram bot.
+5. **Site setup for another lab:** planned, see Copying the design to another lab site.
+6. **Home page:** partly built. Left: latest workshops, news and publications.
+7. **Before launch:** content fixes, privacy page, contact form test.
+8. **Move from the subdomain to the main domain:** planned, see below.
+9. **After launch:** Telegram bot.
 
 ## Moving to the main domain
 Not started. The site runs on a subdomain until launch.

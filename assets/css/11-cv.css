@@ -22,8 +22,7 @@
 /* Section rail: beside the content on wide screens, a bar under the site header on phones */
 .lbx-rail { display: none; }
 @media (min-width: 1500px) {
-    .lbx-rail { display: flex; flex-direction: column; position: fixed; top: 50%; transform: translateY(-50%);
-        right: max(40px, calc((100vw - 1100px) / 2 - 210px)); width: 180px; }
+    .lbx-rail { display: flex; flex-direction: column; position: fixed; top: 50%; transform: translateY(-50%); width: 180px; }
     .lbx-rail a { padding: 5px 12px; border-left: 2px solid var(--global-palette6, #ccc); font-size: 0.82rem;
         line-height: 1.35; text-decoration: none; color: var(--global-palette4, #2D3B31); }
     .lbx-rail a:hover, .lbx-rail a.is-current { color: var(--global-palette1, #0B5A22); border-left-color: var(--global-palette1, #0B5A22); }
@@ -46,13 +45,10 @@
 .lbx-s-software .lbx-entry-meta { display: inline-block; padding: 0 8px; font-size: 0.72rem; text-transform: uppercase;
     letter-spacing: 0.06em; color: var(--global-palette1, #0B5A22); border: 1px solid currentColor; }
 
-/* Wider CV; on large screens the rail sits inside the page width so both margins match */
+/* On large screens the rail sits inside the page width so both margins match */
 .single-members .content-container.site-container { max-width: none; }
-.single-members .entry-content { max-width: 1440px; }
+.single-members .entry-content { max-width: var(--lab-cv-width); }
 @media (min-width: 1500px) {
     .single-members .entry-content { padding-right: 244px; }
-    .lbx-rail { right: max(56px, calc((100vw - 1440px) / 2 + 24px)); }
+    .lbx-rail { right: max(56px, calc((100vw - var(--lab-cv-width)) / 2 + 24px)); }
 }
-
-/* No shadow under content boxes anywhere */
-.content-bg, .entry, .entry-content-wrap, .single-entry, .loop-entry { box-shadow: none !important; }
